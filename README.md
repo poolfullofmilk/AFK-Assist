@@ -1,8 +1,6 @@
 # AFK Assist
 
-| Idle | Running |
-|---|---|
-| ![Idle](Screenshots/Idle.png) | ![Running](Screenshots/Running.png) |
+![AFK Assist](Screenshots/Running.png)
 
 ## Features
 - Presses keys, clicks and moves the mouse like a real player
@@ -19,3 +17,4 @@
 
 ## Technical details
 - .NET 10, WPF hosting Blazor and MudBlazor
+- MIT, see [LICENSE.txt](LICENSE.txt)

@@ -62,7 +62,7 @@ The result is one self-contained file, `AFKAssist.Desktop\bin\Release\net10.0-wi
 
 ## Releasing
 
-The owner asks for each release. The order is: `git pull` (the owner edits the README on GitHub), fresh screenshots, the README, bump `<Version>` and the version paragraph above, commit, push, `dotnet publish AFKAssist.Desktop -c Release`, launch the exe alone from an empty folder, then:
+The owner asks for each release. The order is: `git pull` (the owner edits the README on GitHub), a fresh screenshot, the README, bump `<Version>` and the version paragraph above, commit, push, `dotnet publish AFKAssist.Desktop -c Release`, launch the exe alone from an empty folder, then:
 
 ```
 gh release create vX.Y "AFKAssist.Desktop/bin/Release/net10.0-windows10.0.17763.0/win-x64/publish/AFKAssist_vX.Y.exe" --target master --title "AFK Assist vX.Y" --notes ""
@@ -72,7 +72,7 @@ gh release create vX.Y "AFKAssist.Desktop/bin/Release/net10.0-windows10.0.17763.
 - The body is empty and the exe is the only asset. Nothing in the release, the tag or the commit mentions an AI.
 - The owner keeps only the newest release: once the new one is live, `gh release delete vOld --cleanup-tag --yes` and `git fetch --prune --prune-tags`. `releases/latest` keeps working for the update check.
 - A Release exe launched from a session reads and writes the owner's real `%AppData%\AFK Assist`. End the test launch with `Stop-Process`, which skips `Closing` and saves nothing.
-- The README is sentence case: the name, an `Idle | Running` screenshot table, then `Features`, `Quick start`, `⚠️ Important` and `Technical details` with one to three bullets each.
+- The README is sentence case: the name, `Screenshots/Running.png` right under it (the only picture since 1 December 2026, the owner's pick), then `Features`, `Quick start`, `⚠️ Important` and `Technical details` with one to three bullets each, the last of them `MIT, see LICENSE.txt` (MIT since 1 December 2026, GPL v3 before).
 
 `Icon.ico` is the `ApplicationIcon`; the tray reads it back with `Icon.ExtractAssociatedIcon(Environment.ProcessPath)`.
 
@@ -263,7 +263,7 @@ There is no UI test harness. **Ask before launching the app** on this machine: i
 - **Focus without the UI** — a file-based app on `AFKAssist.Services` can call `GameWindowFocus.TryFocusGameWindow` with a stand-in's key on a maximised WinForms form. `IsZoomed` must stay true, and after `ShowWindow(SW_MINIMIZE)` a second call must bring it back maximised. Passing the key skips the disk scan.
 - **Hooks** — a throwaway console app can install the same hooks, send one injected mouse move and pump messages; the callback must fire and see the injected flag.
 - **Auto pause** cannot be triggered from a script, because scripted input is injected and ignored by design. It needs a real hand on the mouse; a test run while someone uses the PC shows `Paused By Input` and `Resumed After Idle` on its own.
-- **Screenshots.** `Screenshots/Idle.png` and `Running.png` are CDP captures of a Debug build at 1186 x 723 and scale 1.25. Idle has W Key and Move Mouse checked, Switch To Game and Randomize on, Speed 5, the `5s` and `1h` presets and an empty log. Every toggle change logs a line, so set the state, close with `CloseMainWindow` so it saves, and capture on a second launch. Running has Switch To Game off with no game open, so input lands on AFK Assist itself, Speed 10 and `15m`. Foreground the window and confirm it is foreground, Start, wait about a minute, capture, Stop, and confirm the foreground never changed.
+- **Screenshot.** `Screenshots/Running.png` is a CDP capture of a Debug build at 1186 x 723 and scale 1.25. Every toggle change logs a line, so set the state, close with `CloseMainWindow` so it saves, and capture on a second launch. It has Switch To Game off with no game open, so input lands on AFK Assist itself, Speed 10 and `15m`. Foreground the window and confirm it is foreground, Start, wait about a minute, capture, Stop, and confirm the foreground never changed.
 - **Session launches.** A Debug build keeps its settings and WebView2 profile in `AFK Assist Debug` inside the MSIX container, but `Documents` is not redirected, so every test run leaves real files under `Documents\AFK Assist Debug\Logs`. Remove that folder afterwards.
 
 ## Things That Look Wrong But Are Not
