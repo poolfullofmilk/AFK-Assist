@@ -72,7 +72,7 @@ gh release create vX.Y "AFKAssist.Desktop/bin/Release/net10.0-windows10.0.17763.
 - The body is empty and the exe is the only asset. Nothing in the release, the tag or the commit mentions an AI.
 - The owner keeps only the newest release: once the new one is live, `gh release delete vOld --cleanup-tag --yes` and `git fetch --prune --prune-tags`. `releases/latest` keeps working for the update check.
 - A Release exe launched from a session reads and writes the owner's real `%AppData%\AFK Assist`. End the test launch with `Stop-Process`, which skips `Closing` and saves nothing.
-- The README is sentence case: the name, `Screenshots/Running.png` right under it (the only picture since 1 December 2026, the owner's pick), then `Features`, `Quick start`, `⚠️ Important` and `Technical details` with one to three bullets each, the last of them `MIT, see LICENSE.txt` (MIT since 1 December 2026, GPL v3 before).
+- The README is sentence case: the name, `Screenshots/Running.png` right under it (the only picture since 1 December 2026, the owner's pick), then `Features`, `Quick start`, `⚠️ Important` and `Technical details` with a handful of short bullets each, the last of them `MIT, see LICENSE.txt` (MIT since 1 December 2026, GPL v3 before).
 
 `Icon.ico` is the `ApplicationIcon`; the tray reads it back with `Icon.ExtractAssociatedIcon(Environment.ProcessPath)`.
 
@@ -279,3 +279,11 @@ There is no UI test harness. **Ask before launching the app** on this machine: i
 - `RefreshKeyNames` runs on every window activation and re-renders the page. It is the only moment a layout switch made in another window can show up, and it is cheap.
 - The close button exits the app, even mid-run, with no Keep Running dialog; minimising is how it goes to the tray. Closing is also the only thing that saves settings.
 - `RunLog` deletes its own run files after 30 days. That predates the rule against retention jobs and stays, because they are throwaway logs rather than user data.
+
+## Every Repository Of The Owner's
+
+The owner's rules of 1 December 2026, the same section in every repository's `CLAUDE.md`:
+
+- The README matches the owner's other repositories: the title, at most one picture (a screenshot or the demo, nothing else), then `Features`, `Quick start`, `⚠️ Important` and `Technical details`, a handful of short bullets each with no end punctuation. Every Features bullet starts with a verb (`Keeps`, `Shows`). The last Technical details bullet is the licence, `MIT, see [LICENSE.txt](LICENSE.txt)`. A downloaded exe gets this Important line word for word: `Windows may warn on the first run since the app is not signed: More info, then Run anyway`.
+- The repository's description on GitHub is one or two sentences: what the app is, then what it does best.
+- One workflow run stays visible in Actions. After every push, cancel the runs it started and delete them (`gh run cancel <id>`, `gh run delete <id>`); a run that makes a release, such as a tag's, finishes first. Then delete every run but the newest: `gh run list -L 100 --json databaseId -q '.[1:][].databaseId' | xargs -rn1 gh run delete`.
