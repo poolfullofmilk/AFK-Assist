@@ -8,7 +8,6 @@ namespace AFKAssist.Services.Games;
 
 internal static partial class GameScanner
 {
-    // Executable Name Tokens That Never Compete
     private static readonly string[] s_executableRejectTokens =
     [
         "helper",
@@ -21,10 +20,8 @@ internal static partial class GameScanner
         "setup",
     ];
 
-    // Executable Name Tokens Earning Three Points Each
     private static readonly string[] s_executableBonusTokens = ["win64", "shipping"];
 
-    // Games Whose Folder Name Reads Badly
     private static readonly Dictionary<string, string> s_displayNameAliases = new(
         StringComparer.OrdinalIgnoreCase
     )
@@ -36,7 +33,6 @@ internal static partial class GameScanner
         ["repo"] = "R.E.P.O.",
     };
 
-    // Subdirectories Games Commonly Hide Their Executable In
     private static readonly string[] s_executableSubdirectories =
     [
         "",
@@ -61,7 +57,6 @@ internal static partial class GameScanner
 
     private static readonly string[] s_commonGameRoots = [@"C:\Games", @"D:\Games", @"E:\Games"];
 
-    // A Failed Scan Is Retried Instead Of Cached
     private static readonly Lazy<Dictionary<string, string>> s_cache = new(
         Scan,
         LazyThreadSafetyMode.PublicationOnly
@@ -97,7 +92,6 @@ internal static partial class GameScanner
 
             var processName = NormalizeProcessKey(executableName);
 
-            // The First Folder Claiming A Key Keeps It
             if (processName.Length >= 2 && processName != "launcher")
             {
                 installedGames.TryAdd(processName, BuildDisplayName(folderName, processName));
@@ -114,7 +108,6 @@ internal static partial class GameScanner
             return alias;
         }
 
-        // A Folder With Spaces Or Capitals Reads Fine
         return folderName.Any(char.IsUpper) || folderName.Contains(' ')
             ? folderName
             : CultureInfo.CurrentCulture.TextInfo.ToTitleCase(folderName);
@@ -133,7 +126,6 @@ internal static partial class GameScanner
             {
                 var executableName = Path.GetFileNameWithoutExtension(executablePath);
 
-                // Vetoed Names Never Compete
                 if (IsRejectedExecutable(executableName))
                 {
                     continue;
@@ -165,7 +157,6 @@ internal static partial class GameScanner
                 ) * 3
             ) - (executableName.Contains("launcher", StringComparison.OrdinalIgnoreCase) ? 5 : 0);
 
-        // Reward A Name Matching Its Folder
         if (executableName.Equals(folderName, StringComparison.OrdinalIgnoreCase))
         {
             score += 4;
@@ -184,7 +175,6 @@ internal static partial class GameScanner
             name.Contains('_') || name.Contains('-') ? name.Replace("_", "").Replace("-", "") : name
         ).ToLowerInvariant();
 
-        // Games Shipping Under Many Executable Names
         if (cleaned is "acs" or "acsx86" || cleaned.Contains("assettocorsa"))
         {
             return "assettocorsa";
@@ -298,7 +288,6 @@ internal static partial class GameScanner
                     continue;
                 }
 
-                // Two Levels Up Sits The Riot Root
                 var riotRoot = Path.GetDirectoryName(
                     Path.GetDirectoryName(property.Value.GetString()?.TrimEnd('\\', '/'))
                 );
@@ -379,7 +368,6 @@ internal static partial class GameScanner
             return false;
         }
 
-        // The Game Must Outrank Its Launcher
         if (
             ScoreExecutable("FortniteClient-Win64-Shipping", "Fortnite")
             <= ScoreExecutable("FortniteLauncher", "Fortnite")
@@ -388,7 +376,6 @@ internal static partial class GameScanner
             return false;
         }
 
-        // A Written Folder Name Beats The Executable Name
         if (
             BuildDisplayName("assettocorsa", "assettocorsa") != "Assetto Corsa"
             || BuildDisplayName("Sons Of The Forest", "sonsoftheforest") != "Sons Of The Forest"
@@ -398,7 +385,6 @@ internal static partial class GameScanner
             return false;
         }
 
-        // Vetoed Names Must Be Dropped Before Scoring
         string[] rejected =
         [
             "RustCrashHandler",

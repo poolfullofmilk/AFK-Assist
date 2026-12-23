@@ -17,7 +17,6 @@ public partial class App : Application
     {
         base.OnStartup(eventArgs);
 
-        // Updates Wait For The Old Exe, Failures Only Skip Cleanup
         try
         {
             Updater.FinishPreviousVersion(eventArgs.Args);
@@ -33,7 +32,6 @@ public partial class App : Application
             RunLog.WriteError("Failed To Finish The Previous Version", exception);
         }
 
-        // A Second Launch Only Shows The First Window
         _showSignal = new EventWaitHandle(
             false,
             EventResetMode.AutoReset,
@@ -53,7 +51,6 @@ public partial class App : Application
             Path.Combine(AppInfo.DataDirectory, "WebView2")
         );
 
-        // A Failure In The Page Is Logged, Never Fatal
         DispatcherUnhandledException += (_, exceptionArgs) =>
         {
             exceptionArgs.Handled = true;
@@ -72,7 +69,6 @@ public partial class App : Application
 #endif
         services.AddMudServices(configuration =>
         {
-            // Snackbars Default To Outlined Icons, Every Other Icon Is Rounded
             configuration.SnackbarConfiguration.SuccessIcon = Icons.Material.Rounded.CheckCircle;
             configuration.SnackbarConfiguration.WarningIcon = Icons.Material.Rounded.Warning;
             configuration.SnackbarConfiguration.InfoIcon = Icons.Material.Rounded.Info;
@@ -82,16 +78,13 @@ public partial class App : Application
                 .Position
                 .BottomRight;
 
-            // Barely See-Through With A Quick Fade
             configuration.SnackbarConfiguration.MaximumOpacity = 92;
             configuration.SnackbarConfiguration.ShowTransitionDuration = 200;
             configuration.SnackbarConfiguration.HideTransitionDuration = 250;
         });
 
-        // Tooltips Wait A Moment Before Showing
         MudGlobal.TooltipDefaults.Delay = TimeSpan.FromMilliseconds(300);
 
-        // Hooks Belong To The Thread That Pumps Messages
         var mainViewModel = new MainViewModel();
         services.AddSingleton(mainViewModel);
 

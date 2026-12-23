@@ -33,7 +33,6 @@ public partial class Home : IDisposable
             ? Icons.Material.Rounded.Pause
             : Icons.Material.Rounded.PlayArrow;
 
-    // The Dot Leads From Help Down To Check For Updates
     private string? UpdateDotClass => _availableUpdate is null ? null : "update-dot";
 
     protected override void OnInitialized()
@@ -108,7 +107,6 @@ public partial class Home : IDisposable
 
         if (latest.Version > AppInfo.Version)
         {
-            // The Badge Stays After The Dialog Is Dismissed
             _availableUpdate = latest;
             StateHasChanged();
             await UpdateDialog.ShowAsync(DialogService, latest);

@@ -13,7 +13,6 @@
     Topmost="True"
     WindowStartupLocation="CenterScreen"
 >
-    <!-- BlazorWebView -->
     <blazor:BlazorWebView x:Name="WebView" HostPage="wwwroot\index.html">
         <blazor:BlazorWebView.RootComponents>
             <blazor:RootComponent Selector="#app" ComponentType="{x:Type components:Home}" />

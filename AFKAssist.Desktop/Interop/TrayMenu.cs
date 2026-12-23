@@ -4,7 +4,6 @@ namespace AFKAssist.Desktop.Interop;
 
 public static partial class TrayMenu
 {
-    // Win32 Menu Flags
     private const uint ItemFlag = 0x0;
     private const uint SeparatorFlag = 0x800;
     private const uint ReturnCommand = 0x100;
@@ -14,7 +13,6 @@ public static partial class TrayMenu
 
     static TrayMenu()
     {
-        // Ponytail: Undocumented Uxtheme Ordinals, Same As Explorer Uses
         _ = SetPreferredAppMode(ForceDarkMode);
         FlushMenuThemes();
     }
@@ -24,7 +22,6 @@ public static partial class TrayMenu
         var menu = CreatePopupMenu();
         for (var index = 0; index < items.Length; index++)
         {
-            // A Null Item Draws A Separator
             _ = AppendMenuW(
                 menu,
                 items[index] is null ? SeparatorFlag : ItemFlag,
@@ -33,7 +30,6 @@ public static partial class TrayMenu
             );
         }
 
-        // The Owner Must Be Foreground Or The Menu Never Closes
         _ = GetCursorPos(out var cursor);
         _ = SetForegroundWindow(ownerWindow);
         var picked = TrackPopupMenuEx(

@@ -18,7 +18,6 @@ public static class RunLog
         {
             Directory.CreateDirectory(AppInfo.LogsDirectory);
 
-            // Flushing Every Line Survives A Crash
             s_writer = new(
                 Path.Combine(AppInfo.LogsDirectory, $"Run {DateTime.Now:yyyy-MM-dd HH-mm-ss}.txt"),
                 append: true
@@ -27,10 +26,7 @@ public static class RunLog
                 AutoFlush = true,
             };
         }
-        catch
-        {
-            // A Run Must Never Fail Over Its Log File
-        }
+        catch { }
     }
 
     public static void AppendLine(string line)
@@ -39,10 +35,7 @@ public static class RunLog
         {
             s_writer?.WriteLine(line);
         }
-        catch
-        {
-            // A Run Must Never Fail Over Its Log File
-        }
+        catch { }
     }
 
     public static void Close()
@@ -51,10 +44,7 @@ public static class RunLog
         {
             s_writer?.Dispose();
         }
-        catch
-        {
-            // A Closed File Is Good Enough
-        }
+        catch { }
 
         s_writer = null;
     }
@@ -69,10 +59,7 @@ public static class RunLog
                 $"{DateTime.Now:yyyy-MM-dd HH:mm:ss}   {message} {exception.GetType().Name}{Environment.NewLine}"
             );
         }
-        catch
-        {
-            // A Failure Report Must Never Fail Itself
-        }
+        catch { }
     }
 
     public static void DeleteExpired()
@@ -99,10 +86,7 @@ public static class RunLog
                     deletedCount++;
                 }
             }
-            catch
-            {
-                // A File Held Open Elsewhere Stays
-            }
+            catch { }
         }
 
         return deletedCount;

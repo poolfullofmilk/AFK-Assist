@@ -1,4 +1,3 @@
-/* Nunito, Self Hosted, Latin, Latin Extended And Cyrillic */
 @font-face {
     font-family: "Nunito";
     font-style: normal;
@@ -26,7 +25,6 @@
     unicode-range: U+0301, U+0400-045F, U+0490-0491, U+04B0-04B1, U+2116;
 }
 
-/* Shared Tokens */
 :root {
     --radius-panel: 20px;
     --radius-inner: 10px;
@@ -50,13 +48,11 @@
     --quick: 120ms ease-out;
 }
 
-/* Menus, Selects And Dropdowns Frost Nearly Opaque, Text Behind Never Shows */
 .mud-popover.mud-paper {
     background-color: color-mix(in srgb, var(--mud-palette-surface) var(--popover-opacity), transparent);
     backdrop-filter: var(--glass-blur);
 }
 
-/* Thin Scrollbars With No Arrows, Like The Rest Of Windows */
 ::-webkit-scrollbar {
     width: 10px;
     height: 10px;
@@ -82,39 +78,32 @@
         background-color: var(--scrollbar-thumb-hover);
     }
 
-/* Dialogs Blur The Page Behind Them */
 .mud-overlay-scrim.mud-overlay-dark {
     backdrop-filter: var(--glass-blur);
 }
 
-/* Inset Surfaces Sit Below The Panel Around Them */
 .inset {
     background-color: var(--inset-fill) !important;
 }
 
-/* Shared Radii */
 .rounded-panel {
     border-radius: var(--radius-panel) !important;
 }
 
-/* Page Gutters, Top Clears The App Bar */
 .page-gutter {
     padding: var(--page-top) var(--page-gutter) var(--page-bottom) !important;
 }
 
-/* The Page Ends On The Bottom Gutter, The Log Scrolls Inside */
 .page-fill {
     height: calc(100vh - var(--page-top) - var(--page-bottom));
     min-height: 580px;
     min-width: 1130px;
 }
 
-/* The Game Picker Reads At Label Size */
 .game-select .mud-input {
     font-size: 0.875rem;
 }
 
-/* Columns Stack Their Panels, The Last Takes What Is Left */
 .fill-column {
     display: flex;
     flex-direction: column;
@@ -126,13 +115,11 @@
     min-height: 0;
 }
 
-/* Lists Run Edge To Edge, The Panel Clips Them To Its Corners */
 .panel-flush {
     padding: 0 !important;
     overflow: hidden;
 }
 
-/* The Log Sticks To Its Newest Row Unless Scrolled Back */
 .log-scroll {
     display: flex;
     flex-direction: column-reverse;
@@ -140,18 +127,15 @@
     overflow-y: auto;
 }
 
-/* Times Keep One Width, So Messages Line Up */
 .log-time {
     flex-shrink: 0;
     font-variant-numeric: tabular-nums;
 }
 
-/* Info Icons Lift Softly On A Wide Light Shadow */
 .info-icon svg {
     filter: drop-shadow(0 3px 12px rgba(0,0,0, 0.22));
 }
 
-/* A Found Update Leaves A Red Dot */
 .update-dot .mud-menu-item-text::after {
     content: "";
     display: inline-block;
@@ -166,17 +150,14 @@
     vertical-align: top;
 }
 
-/* Badges Lift Off Their Surface Like Chips */
 .mud-badge {
     box-shadow: var(--mud-elevation-1);
 }
 
-/* Inside A Switch Label The Info Icon Follows The Text Line */
 .mud-switch .mud-tooltip-root {
     vertical-align: middle;
 }
 
-/* Two Fixed Columns Of Settings Beside The Activity */
 .side-panel {
     width: var(--side-width);
     flex-shrink: 0;
@@ -187,7 +168,6 @@
     min-width: 0;
 }
 
-/* Header Actions Keep One Line, Only The Title Gives Way */
 .header-row > * {
     flex-shrink: 0;
     white-space: nowrap;
@@ -200,12 +180,10 @@
         text-overflow: ellipsis;
     }
 
-/* Prose Reads Relaxed */
 .text-relaxed {
     line-height: 1.6 !important;
 }
 
-/* Theme Values For The Page */
 html, body {
     margin: 0;
     background-color: var(--mud-palette-background);
@@ -213,7 +191,6 @@ html, body {
     font-family: var(--mud-typography-default-family);
 }
 
-/* Tooltips Rise On A Lighter Surface, Long Ones Wrap, Each Line Centred */
 .mud-tooltip.mud-tooltip-default {
     max-width: 320px !important;
     padding: 6px 10px;
@@ -230,12 +207,10 @@ html, body {
         border-color: var(--tooltip-surface) transparent transparent transparent;
     }
 
-/* A Button's Tooltip Steps Aside While Its Menu Is Open */
 .mud-popover-provider:has(.mud-popover-open .mud-menu-list) .mud-tooltip {
     visibility: hidden;
 }
 
-/* Blazor Shows This Only After A Crash */
 #blazor-error-ui {
     display: none;
     position: fixed;
@@ -253,38 +228,30 @@ html, body {
         margin-left: 8px;
     }
 
-/* #region MudBlazor Overrides */
-/* A Small Window Scrolls The Page Both Ways */
 .mud-main-content {
     min-height: 0 !important;
 }
 
-/* Dialogs Are Panels, So Their Cards Never Out Round Them */
 .mud-dialog {
     border-radius: var(--radius-panel) !important;
 }
 
-    /* Raised Sections Keep Their Shadow Clear Of The Actions */
     .mud-dialog .mud-dialog-content {
         padding-bottom: 24px;
     }
 
-    /* Actions Line Up With The Content's Edges */
     .mud-dialog .mud-dialog-actions {
         padding: 0 24px 20px;
     }
 
-/* A Question Keeps Its Line Breaks, Yes And No Each On Their Own Line */
 .pre-line {
     white-space: pre-line;
 }
 
-/* Chips Carry The Slightest Theme Shadow */
 .mud-chip {
     box-shadow: var(--mud-elevation-1);
 }
 
-/* No Material Ripple, Buttons Fade Their Colour Instead */
 .mud-ripple-effect {
     display: none !important;
 }
@@ -293,7 +260,6 @@ html, body {
     transition: background-color var(--quick), color var(--quick), opacity var(--quick);
 }
 
-/* Filled Buttons Take The Theme Shadow Instead Of Material's Own */
 .mud-button-filled,
 .mud-button-filled:hover,
 .mud-button-filled:focus-visible,
@@ -301,7 +267,6 @@ html, body {
     box-shadow: var(--mud-elevation-1);
 }
 
-/* Every Blue Button, Pick And Info Alert Is Tonal Like The Open Page */
 .mud-button-filled.mud-button-filled-info:not(:disabled, .mud-disabled) {
     background-color: var(--tonal-info);
     color: var(--tonal-info-text);
@@ -312,7 +277,6 @@ html, body {
         background-color: var(--tonal-info-hover);
     }
 
-/* A Removal Is Tonal Too, In Red */
 .mud-button-filled.mud-button-filled-error:not(:disabled, .mud-disabled) {
     background-color: var(--tonal-error);
     color: var(--tonal-error-text);
@@ -332,14 +296,12 @@ html, body {
         color: var(--tonal-info-text);
     }
 
-/* A Picked Chip Is Tonal Like A Picked Button */
 .mud-chip.mud-chip-selected.mud-chip-color-info {
     background-color: var(--tonal-info);
     color: var(--tonal-info-text);
     box-shadow: none;
 }
 
-/* Fields Sit Inset, Their Edge Shows On Hover And Turns Blue On Focus */
 .mud-input.mud-input-outlined {
     border-radius: var(--mud-default-borderradius);
     background-color: var(--inset-fill);
@@ -358,12 +320,10 @@ html, body {
     color: var(--mud-palette-info);
 }
 
-/* Icon Text Buttons Take Filled Padding, Clear Of The Edge */
 .mud-button-text-size-small:has(.mud-button-icon-start) {
     padding-inline: 10px;
 }
 
-/* A Number At Its Limit Greys Out That Spin Button */
 .number-field {
     display: contents;
 }
@@ -374,7 +334,6 @@ html, body {
         pointer-events: none;
     }
 
-/* A Real Size Thumb, A Scaled 4 Px One Rasterizes Lopsided At 125% */
 .mud-slider.mud-slider-medium .mud-slider-input::-webkit-slider-thumb {
     width: 16px;
     height: 16px;
@@ -382,7 +341,6 @@ html, body {
     transform: none;
 }
 
-/* Tracks Run Rounded, The Filled Part Too */
 .mud-slider .mud-slider-filled {
     border-radius: 4px;
 }
@@ -391,9 +349,6 @@ html, body {
     box-shadow: 0 0 0 8px rgba(var(--mud-palette-info-rgb), 0.24);
 }
 
-/* #endregion */
-
-/* Presets Share The Row Like One Control */
 .setting-choices {
     display: flex;
     gap: 4px;

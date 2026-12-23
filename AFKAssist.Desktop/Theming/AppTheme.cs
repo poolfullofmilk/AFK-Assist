@@ -4,7 +4,6 @@ namespace AFKAssist.Desktop.Theming;
 
 public static class AppTheme
 {
-    // Application Font First, System Fonts Until It Loads
     public static readonly string[] FontFamily =
     [
         "Nunito",
@@ -14,28 +13,23 @@ public static class AppTheme
         "Arial",
     ];
 
-    // Three Weight Steps Across The Whole App
     private const string LabelWeight = "500";
     private const string HeadingWeight = "700";
     private const string NormalLetterSpacing = "normal";
 
-    // Shared Dark Surfaces, Bars Sit Darkest
     private const string ChromeSurface = "#141414";
     private const string PageBackground = "#202020";
     private const string RaisedSurface = "#2a2a2a";
 
-    // One Accent Blue For Secondary And Info, Darker On Hover
     private const string AccentBlue = "#3d8bfd";
     private const string AccentBlueDarken = "#2b74e0";
 
-    // Shared White Overlay Steps
     private const string TextStrong = "rgba(255,255,255, 0.85)";
     private const string TextMedium = "rgba(255,255,255, 0.60)";
     private const string TextFaint = "rgba(255,255,255, 0.35)";
     private const string LineStrong = "rgba(255,255,255, 0.15)";
     private const string LineFaint = "rgba(255,255,255, 0.10)";
 
-    // Two Depths, A Slight Lift And A Panel Drop
     private const string SlightShadow = "0 2px 8px rgba(0,0,0, 0.25)";
     private const string PanelShadow = "0 8px 24px -10px rgba(0,0,0, 0.6)";
 
@@ -43,41 +37,33 @@ public static class AppTheme
     {
         PaletteDark = new PaletteDark
         {
-            // Core Colors
             Primary = Colors.Gray.Lighten1,
             Secondary = AccentBlue,
             Tertiary = TextMedium,
 
-            // Status Colors
             Info = AccentBlue,
             InfoDarken = AccentBlueDarken,
             Warning = "#f5b544",
 
-            // UI Elements
             AppbarBackground = ChromeSurface,
             AppbarText = TextStrong,
             DrawerBackground = ChromeSurface,
             DrawerText = TextStrong,
             DrawerIcon = TextStrong,
 
-            // Content Areas
             Background = PageBackground,
             Surface = RaisedSurface,
             BackgroundGray = PageBackground,
 
-            // Text Colors
             TextPrimary = TextStrong,
             TextSecondary = TextMedium,
             TextDisabled = TextFaint,
 
-            // Icons And Disabled Controls Share The Text Greys
             ActionDefault = TextMedium,
             ActionDisabled = TextFaint,
 
-            // Link Colors
             HoverOpacity = 0.12,
 
-            // Form Elements
             PrimaryDarken = Colors.Gray.Darken2,
             PrimaryLighten = Colors.Gray.Lighten4,
             SecondaryDarken = AccentBlueDarken,
@@ -85,23 +71,19 @@ public static class AppTheme
             TertiaryDarken = Colors.Gray.Darken3,
             TertiaryLighten = Colors.Gray.Lighten2,
 
-            // Lines And Dividers
             Divider = LineStrong,
             DividerLight = LineFaint,
             LinesDefault = LineStrong,
             LinesInputs = LineStrong,
 
-            // Focus States
             Dark = RaisedSurface,
             DarkLighten = Colors.Gray.Darken3,
             DarkDarken = PageBackground,
 
-            // Tables
             TableLines = LineStrong,
             TableStriped = "rgba(255,255,255, 0.05)",
             TableHover = "rgba(0,0,0, 0.12)",
 
-            // System
             OverlayDark = "rgba(0, 0, 0, 0.5)",
             OverlayLight = "rgba(255, 255, 255, 0.15)",
             Black = "#000000",
@@ -115,17 +97,14 @@ public static class AppTheme
         },
         Shadows = new Shadow
         {
-            // Level One Lifts Chips And Cards, The Rest Are Panels
             Elevation = ["none", SlightShadow, .. Enumerable.Repeat(PanelShadow, 24)],
         },
         Typography = new Typography
         {
-            // Apply The Font To Every Variant
             Default = new DefaultTypography
             {
                 FontFamily = FontFamily,
                 LetterSpacing = NormalLetterSpacing,
-                // Inherited Text Keeps A 16 Pixel Body
                 FontSize = "1rem",
                 LineHeight = "1.5",
             },

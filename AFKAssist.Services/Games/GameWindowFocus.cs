@@ -18,7 +18,6 @@ internal static partial class GameWindowFocus
             return null;
         }
 
-        // Restoring A Maximised Window Would Shrink It
         if (IsIconic(windowHandle))
         {
             ShowWindow(windowHandle, ShowRestored);
@@ -29,7 +28,6 @@ internal static partial class GameWindowFocus
             return processKey;
         }
 
-        // Only The Owning Thread May Grant Foreground
         var foregroundThreadId = GetWindowThreadProcessId(GetForegroundWindow(), out _);
         var currentThreadId = GetCurrentThreadId();
 
@@ -85,7 +83,6 @@ internal static partial class GameWindowFocus
                 continue;
             }
 
-            // The Match Is Kept So Later Checks Need No Scan
             Forget();
             s_gameProcess = process;
             return (process.MainWindowHandle, processKey);

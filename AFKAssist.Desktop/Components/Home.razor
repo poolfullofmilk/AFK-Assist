@@ -1,4 +1,3 @@
-@* Providers *@
 <MudThemeProvider Theme="AppTheme.Custom"
                   IsDarkMode
                   DefaultScrollbar />
@@ -21,7 +20,6 @@
                 @AppInfo.DisplayName
             </MudText>
 
-            @* Help Menu *@
             <Tooltip Text="Help"
                      RootClass="d-flex">
                 <MudBadge Dot
@@ -35,17 +33,14 @@
                              Dense
                              AnchorOrigin="Origin.BottomLeft"
                              TransformOrigin="Origin.TopLeft">
-                        @* Project Page *@
                         <MudMenuItem Icon="@Icons.Custom.Brands.GitHub"
                                      Label="GitHub Project"
                                      Href="@AppInfo.RepositoryUrl" />
-                        @* Check Updates *@
                         <MudMenuItem Icon="@Icons.Material.Rounded.SystemUpdateAlt"
                                      Label="Check for Updates"
                                      Class="@UpdateDotClass"
                                      OnClick="() => CheckForUpdatesAsync(true)" />
                         <MudDivider />
-                        @* About *@
                         <MudMenuItem Icon="@Icons.Material.Rounded.Info"
                                      Label="About"
                                      OnClick="ShowAboutAsync" />
@@ -55,7 +50,6 @@
 
             <MudSpacer />
 
-            @* Run State Chip *@
             @if (MainViewModel.IsRunning)
             {
                 <MudChip T="string"
@@ -68,7 +62,6 @@
                 </MudChip>
             }
 
-            @* Stop Button *@
             <MudButton Variant="Variant.Text"
                        Size="Size.Small"
                        StartIcon="@Icons.Material.Rounded.Stop"
@@ -77,7 +70,6 @@
                 Stop
             </MudButton>
 
-            @* Start Button *@
             <MudButton Variant="Variant.Filled"
                        Color="Color.Info"
                        Size="Size.Small"
@@ -88,13 +80,11 @@
         </MudStack>
     </MudAppBar>
 
-    @* Main Content *@
     <MudMainContent Class="page-gutter">
         <MudStack Row
                   AlignItems="AlignItems.Stretch"
                   Spacing="6"
                   Class="page-fill">
-            @* Input Column *@
             <MudStack Spacing="6"
                       Class="side-panel">
                 <Header Title="Input">
@@ -108,19 +98,16 @@
                                          Class="mb-1">
                                     Mouse
                                 </MudText>
-                                @* Left Click Checkbox *@
                                 <MudCheckBox @bind-Value="MainViewModel.MouseLeftClickEnabled"
                                              Label="Left Click"
                                              Color="Color.Info"
                                              Dense
                                              Disabled="IsLocked" />
-                                @* Right Click Checkbox *@
                                 <MudCheckBox @bind-Value="MainViewModel.MouseRightClickEnabled"
                                              Label="Right Click"
                                              Color="Color.Info"
                                              Dense
                                              Disabled="IsLocked" />
-                                @* Move Mouse Checkbox *@
                                 <MudCheckBox T="bool"
                                              Value="MainViewModel.MouseMovementEnabled"
                                              ValueChanged="value => MainViewModel.MouseMovementEnabled = value"
@@ -136,25 +123,21 @@
                                          Class="mb-1">
                                     Keyboard
                                 </MudText>
-                                @* Forward Key Checkbox *@
                                 <MudCheckBox @bind-Value="MainViewModel.ForwardKeyEnabled"
                                              Label="@MainViewModel.ForwardKeyLabel"
                                              Color="Color.Info"
                                              Dense
                                              Disabled="IsLocked" />
-                                @* Left Key Checkbox *@
                                 <MudCheckBox @bind-Value="MainViewModel.LeftKeyEnabled"
                                              Label="@MainViewModel.LeftKeyLabel"
                                              Color="Color.Info"
                                              Dense
                                              Disabled="IsLocked" />
-                                @* Backward Key Checkbox *@
                                 <MudCheckBox @bind-Value="MainViewModel.BackwardKeyEnabled"
                                              Label="@MainViewModel.BackwardKeyLabel"
                                              Color="Color.Info"
                                              Dense
                                              Disabled="IsLocked" />
-                                @* Right Key Checkbox *@
                                 <MudCheckBox @bind-Value="MainViewModel.RightKeyEnabled"
                                              Label="@MainViewModel.RightKeyLabel"
                                              Color="Color.Info"
@@ -164,14 +147,12 @@
                                           AlignItems="AlignItems.Center"
                                           Justify="Justify.SpaceBetween"
                                           Spacing="1">
-                                    @* Custom Key Checkbox *@
                                     <MudCheckBox @bind-Value="MainViewModel.CustomKeyEnabled"
                                                  Label="@MainViewModel.CustomKeyLabel"
                                                  Color="Color.Info"
                                                  Dense
                                                  Class="text-truncate"
                                                  Disabled="@(IsLocked || !MainViewModel.HasCustomKey)" />
-                                    @* Pick Key Button *@
                                     <MudButton Variant="Variant.Filled"
                                                Color="@(MainViewModel.IsCapturingCustomKey ? Color.Info : Color.Default)"
                                                Size="Size.Small"
@@ -190,7 +171,6 @@
                     <MudPaper Elevation="4"
                               Class="rounded-panel pa-4">
                         <MudStack Spacing="2">
-                            @* Switch To Game Switch *@
                             <MudSwitch T="bool"
                                        Value="MainViewModel.SwitchToGameEnabled"
                                        ValueChanged="value => MainViewModel.SwitchToGameEnabled = value"
@@ -204,7 +184,6 @@
                                     <InfoIcon Text="Brings the game to the front and only sends input while it stays there" />
                                 </MudText>
                             </MudSwitch>
-                            @* Game Select *@
                             <MudElement HtmlTag="div"
                                         Class="game-select">
                                 <MudSelect T="string"
@@ -225,7 +204,6 @@
                                 </MudSelect>
                             </MudElement>
                             <MudDivider Class="my-1" />
-                            @* Randomize Switch *@
                             <MudSwitch T="bool"
                                        Value="MainViewModel.RandomizeEnabled"
                                        ValueChanged="value => MainViewModel.RandomizeEnabled = value"
@@ -240,7 +218,6 @@
                                 </MudText>
                             </MudSwitch>
                             <MudDivider Class="my-1" />
-                            @* Hold Keys Switch *@
                             <MudSwitch T="bool"
                                        Value="MainViewModel.HoldKeysEnabled"
                                        ValueChanged="value => MainViewModel.HoldKeysEnabled = value"
@@ -259,12 +236,10 @@
                 </Header>
             </MudStack>
 
-            @* Timing Column *@
             <MudElement HtmlTag="div"
                         Class="side-panel">
                 <Header Title="Timing">
                     <MudStack Spacing="3">
-                        @* Speed Card *@
                         <MudPaper Elevation="4"
                                   Class="rounded-panel pa-4">
                             <MudStack Spacing="2">
@@ -277,7 +252,6 @@
                                         @MainViewModel.SpeedLabel
                                     </MudText>
                                 </MudStack>
-                                @* Speed Slider *@
                                 <MudSlider @bind-Value="MainViewModel.SimulationsPerMinute"
                                            Min="MainViewModel.MinimumSpeed"
                                            Max="MainViewModel.MaximumSpeed"
@@ -289,7 +263,6 @@
                             </MudStack>
                         </MudPaper>
 
-                        @* Start Delay Card *@
                         <MudPaper Elevation="4"
                                   Class="rounded-panel pa-4">
                             <MudStack Spacing="2">
@@ -305,7 +278,6 @@
                                           Spacing="3">
                                     <MudStack Spacing="1"
                                               Class="flex-1">
-                                        @* Start Delay Minutes Field *@
                                         <NumberField T="int"
                                                      @bind-Value="MainViewModel.StartDelayMinutes"
                                                      Min="0"
@@ -321,7 +293,6 @@
                                     </MudStack>
                                     <MudStack Spacing="1"
                                               Class="flex-1">
-                                        @* Start Delay Seconds Field *@
                                         <NumberField T="int"
                                                      @bind-Value="MainViewModel.StartDelaySeconds"
                                                      Min="0"
@@ -339,7 +310,6 @@
                             </MudStack>
                         </MudPaper>
 
-                        @* Duration Card *@
                         <MudPaper Elevation="4"
                                   Class="rounded-panel pa-4">
                             <MudStack Spacing="2">
@@ -355,7 +325,6 @@
                                           Spacing="3">
                                     <MudStack Spacing="1"
                                               Class="flex-1">
-                                        @* Duration Hours Field *@
                                         <NumberField T="int"
                                                      @bind-Value="MainViewModel.DurationHours"
                                                      Min="0"
@@ -371,7 +340,6 @@
                                     </MudStack>
                                     <MudStack Spacing="1"
                                               Class="flex-1">
-                                        @* Duration Minutes Field *@
                                         <NumberField T="int"
                                                      @bind-Value="MainViewModel.DurationMinutes"
                                                      Min="0"
@@ -396,7 +364,6 @@
                                                  Class="mr-3">
                                             Run For
                                         </MudText>
-                                        @* Run Until Switch *@
                                         <MudSwitch T="bool"
                                                    Value="MainViewModel.RunUntilEnabled"
                                                    ValueChanged="value => MainViewModel.RunUntilEnabled = value"
@@ -417,7 +384,6 @@
                 </Header>
             </MudElement>
 
-            @* Activity Column *@
             <MudStack Spacing="6"
                       Class="main-panel fill-column">
                 <Header Title="Run">
@@ -428,14 +394,12 @@
                         Class="fill fill-column">
                     <TitleContent>
                         <MudSpacer />
-                        @* Open Folder Button *@
                         <MudButton Variant="Variant.Text"
                                    Size="Size.Small"
                                    StartIcon="@Icons.Material.Rounded.Folder"
                                    OnClick="OpenLogFolder">
                             Open Folder
                         </MudButton>
-                        @* Clear Logs Button *@
                         <MudButton Variant="Variant.Text"
                                    Size="Size.Small"
                                    StartIcon="@Icons.Material.Rounded.DeleteSweep"
@@ -453,7 +417,6 @@
                                 @notice.Message
                             </MudAlert>
                         }
-                        @* Log Panel *@
                         <MudPaper Elevation="4"
                                   Class="rounded-panel panel-flush fill">
                             @if (MainViewModel.LogEntries.Count == 0)

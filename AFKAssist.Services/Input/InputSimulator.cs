@@ -9,7 +9,6 @@ internal readonly record struct SimulatedKey(ushort VirtualKey, ushort ScanCode,
 
 internal static partial class InputSimulator
 {
-    // Physical WASD Positions On Every Layout
     public const ushort ScanCodeForward = 0x11;
     public const ushort ScanCodeLeft = 0x1E;
     public const ushort ScanCodeBackward = 0x1F;
@@ -33,7 +32,6 @@ internal static partial class InputSimulator
     private const int BoundsMarginPixels = 40;
     private const int SmallestBoundsPixels = 200;
 
-    // Shape Of The Random Draws
     private const double LogNormalSpread = 0.45;
     private const double LogNormalMedianShare = 0.35;
     private const double HorizontalSpreadRadians = 0.5;
@@ -43,7 +41,6 @@ internal static partial class InputSimulator
     private const double TremorShare = 0.12;
     private const double HesitationChance = 0.04;
 
-    // Natural Mouse Movement Ranges
     private static readonly (int Minimum, int Maximum) s_outwardSlideCount = (1, 4);
     private static readonly (int Minimum, int Maximum) s_slidePixels = (60, 1200);
     private static readonly (int Minimum, int Maximum) s_slideMilliseconds = (140, 900);
@@ -51,7 +48,6 @@ internal static partial class InputSimulator
     private static readonly (int Minimum, int Maximum) s_slidePauseMilliseconds = (80, 900);
     private static readonly (int Minimum, int Maximum) s_hesitationMilliseconds = (30, 160);
 
-    // Short Names For Keys Too Long For Their Label
     private static readonly Dictionary<ushort, string> s_shortKeyNames = new()
     {
         [0x08] = "Bksp",
@@ -89,7 +85,6 @@ internal static partial class InputSimulator
 
         var buffer = new char[64];
 
-        // Windows Names Keys The Way The Keyboard Prints Them
         var length = GetKeyNameTextW(
             (key.ScanCode << 16) | (key.IsExtended ? 1 << 24 : 0),
             buffer,
@@ -103,7 +98,6 @@ internal static partial class InputSimulator
 
     public static int RandomInRange((int Minimum, int Maximum) range)
     {
-        // Human Gaps Skew Right With A Long Tail
         var share = Math.Clamp(
             Math.Exp(NextGaussian() * LogNormalSpread) * LogNormalMedianShare,
             0,
@@ -115,7 +109,6 @@ internal static partial class InputSimulator
 
     private static double NextGaussian()
     {
-        // Box Muller Turns Two Uniforms Into A Bell
         var first = 1 - Random.Shared.NextDouble();
         var second = Random.Shared.NextDouble();
 
@@ -146,14 +139,12 @@ internal static partial class InputSimulator
 
         for (var slidesLeft = RandomInRange(s_outwardSlideCount); slidesLeft > 0; slidesLeft--)
         {
-            // Mostly Sideways But Never Only Sideways
             var angle =
                 Random.Shared.NextDouble() < AnyDirectionChance
                     ? Random.Shared.NextDouble() * Math.Tau
                     : (NextGaussian() * HorizontalSpreadRadians)
                         + (Random.Shared.Next(2) * Math.PI);
 
-            // Distances Swing From A Flick To A Sweep
             var distance = Random.Shared.Next(s_slidePixels.Minimum, s_slidePixels.Maximum + 1);
             var (deltaX, deltaY) = KeepInside(
                 Math.Cos(angle) * distance,
@@ -169,7 +160,6 @@ internal static partial class InputSimulator
             travelledY += deltaY;
         }
 
-        // A Hand Wanders Back Only Sometimes
         if (Random.Shared.NextDouble() >= ReturnChance)
         {
             return;
@@ -200,7 +190,6 @@ internal static partial class InputSimulator
             return (deltaX, deltaY);
         }
 
-        // Cursor Stays Inside The Focused Window
         var landingX = Math.Clamp(
             cursor.X + deltaX,
             window.Left + BoundsMarginPixels,
@@ -219,7 +208,6 @@ internal static partial class InputSimulator
     {
         send(false);
 
-        // Never Cancelled So Nothing Stays Held Down
         await Task.Delay(holdMilliseconds).ConfigureAwait(false);
         send(true);
     }
@@ -230,7 +218,6 @@ internal static partial class InputSimulator
         CancellationToken cancellationToken
     )
     {
-        // Short Steps Keep The Path Smooth
         var distance = Math.Sqrt((deltaX * deltaX) + (deltaY * deltaY));
         var stepCount = (int)
             Math.Clamp(
@@ -241,7 +228,6 @@ internal static partial class InputSimulator
         var stepMilliseconds = RandomInRange(s_slideMilliseconds) / (double)stepCount;
         var stepPixels = distance / stepCount;
 
-        // A Bend Near Each End Shapes The Whole Curve
         var firstBend = RandomBend();
         var secondBend = RandomBend();
         var sharpness = 1.5 + (Random.Shared.NextDouble() * 1.5);
@@ -258,7 +244,6 @@ internal static partial class InputSimulator
                 (firstWeight / 3) + (2 * secondWeight / 3) + (travelled * travelled * travelled);
             var sideways = (firstWeight * firstBend) + (secondWeight * secondBend);
 
-            // Sensor Noise Grows With Speed And Stops At The Landing
             var tremor = stepIndex < stepCount ? stepPixels * TremorShare : 0;
             var pointX = (int)
                 Math.Round((deltaX * forward) - (deltaY * sideways) + (NextGaussian() * tremor));
@@ -269,7 +254,6 @@ internal static partial class InputSimulator
             sentX = pointX;
             sentY = pointY;
 
-            // Hands Pause Mid Sweep Not At The Ends
             if (travelled is > 0.25 and < 0.75 && Random.Shared.NextDouble() < HesitationChance)
             {
                 await Task.Delay(RandomInRange(s_hesitationMilliseconds), cancellationToken)
@@ -289,7 +273,6 @@ internal static partial class InputSimulator
 
     private static double Ease(double progress, double sharpness)
     {
-        // Slow Start Fast Middle Soft Landing
         var accelerated = Math.Pow(progress, sharpness);
 
         return accelerated / (accelerated + Math.Pow(1 - progress, sharpness));
@@ -299,7 +282,6 @@ internal static partial class InputSimulator
 
     private static void SendKey(SimulatedKey key, bool isRelease)
     {
-        // Both Fields Filled For Virtual Key And Raw Input
         Input input = new()
         {
             Type = InputTypeKeyboard,

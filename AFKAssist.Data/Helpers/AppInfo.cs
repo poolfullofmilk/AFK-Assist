@@ -16,7 +16,6 @@ public static class AppInfo
     public static Version Version { get; } =
         Assembly.GetEntryAssembly()?.GetName().Version ?? new Version(0, 0);
 
-    // Builds From A Git Checkout Carry Their Commit
     public static string? Commit { get; } =
         Assembly
             .GetEntryAssembly()
@@ -26,7 +25,6 @@ public static class AppInfo
 
     public static string VersionText { get; } = Version.ToString(2);
 
-    // Debug Builds Never Touch The Installed App's Files
 #if DEBUG
     public const string FolderName = "AFK Assist Debug";
 #else
@@ -38,7 +36,6 @@ public static class AppInfo
         FolderName
     );
 
-    // Run Logs Sit Where People Look For Them
     public static readonly string LogsDirectory = Path.Combine(
         Environment.GetFolderPath(Environment.SpecialFolder.MyDocuments),
         FolderName,

@@ -40,7 +40,6 @@ public sealed record UserSettings(
         }
         catch
         {
-            // A Missing Or Damaged File Means First Run
             return null;
         }
     }
@@ -52,9 +51,6 @@ public sealed record UserSettings(
             Directory.CreateDirectory(AppInfo.DataDirectory);
             File.WriteAllText(s_filePath, JsonSerializer.Serialize(this));
         }
-        catch
-        {
-            // Losing Settings Must Never Block Closing
-        }
+        catch { }
     }
 }

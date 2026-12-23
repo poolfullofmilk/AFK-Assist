@@ -4,8 +4,6 @@ namespace AFKAssist.Desktop.Components.Shared.Common;
 
 public partial class Header
 {
-    // Parameters
-    // Without A Title Only The Content Renders
     [Parameter]
     public string? Title { get; set; }
 

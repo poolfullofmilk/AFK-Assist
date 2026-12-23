@@ -15,7 +15,6 @@ public partial class TimePanel : IDisposable
 
     private void OnTicked()
     {
-        // Only This Panel Redraws Every Second
         _ = InvokeAsync(StateHasChanged);
     }
 

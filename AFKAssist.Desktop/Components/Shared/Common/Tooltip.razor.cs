@@ -5,7 +5,6 @@ namespace AFKAssist.Desktop.Components.Shared.Common;
 
 public partial class Tooltip
 {
-    // Parameters
     [Parameter]
     public string? Text { get; set; }
 

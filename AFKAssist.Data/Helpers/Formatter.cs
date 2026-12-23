@@ -11,7 +11,6 @@ public static class Formatter
             return ZeroDuration;
         }
 
-        // Leading Units That Are Zero Stay Hidden
         return duration.TotalHours >= 1
                 ? $"{(int)duration.TotalHours}h {duration.Minutes}m {duration.Seconds}s"
             : duration.TotalMinutes >= 1 ? $"{duration.Minutes}m {duration.Seconds}s"

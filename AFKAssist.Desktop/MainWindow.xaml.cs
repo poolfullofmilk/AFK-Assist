@@ -19,10 +19,8 @@ public partial class MainWindow : Window
     private readonly MainViewModel _mainViewModel;
     private readonly Forms.NotifyIcon _trayIcon;
 
-    // An Update Restarting Closes Without A Word
     public bool ClosesWithoutAsking { get; set; }
 
-    // A Download In Flight Keeps The Window Open
     public bool IsUpdating { get; set; }
 
     public MainWindow(IServiceProvider services, MainViewModel mainViewModel)
@@ -35,13 +33,17 @@ public partial class MainWindow : Window
         SourceInitialized += (_, _) => WindowCaptionTheme.Apply(this);
         StateChanged += (_, _) => HideWhenMinimized();
 
-        // A Layout Switch Elsewhere Renames The Keys
         Activated += (_, _) => _mainViewModel.RefreshKeyNames();
         Closing += ConfirmClose;
 
         _trayIcon = new Forms.NotifyIcon
         {
-            Icon = Drawing.Icon.ExtractAssociatedIcon(Environment.ProcessPath!),
+            Icon = Drawing.Icon.FromHandle(
+                WindowIcon.Extract(
+                    Environment.ProcessPath!,
+                    Forms.SystemInformation.SmallIconSize.Width
+                )
+            ),
             Text = AppInfo.DisplayName,
             Visible = true,
         };
@@ -59,7 +61,6 @@ public partial class MainWindow : Window
 
         Closed += (_, _) => _trayIcon.Dispose();
 
-        // A Small Screen Scrolls The Page Instead
         Width = Math.Min(Width, SystemParameters.WorkArea.Width);
         Height = Math.Min(Height, SystemParameters.WorkArea.Height);
         RestorePlace();
@@ -108,7 +109,6 @@ public partial class MainWindow : Window
 
     private void HideWhenMinimized()
     {
-        // Minimising Goes Straight To The Tray
         if (WindowState == WindowState.Minimized)
         {
             Hide();
@@ -122,7 +122,6 @@ public partial class MainWindow : Window
             return;
         }
 
-        // A Vanished Monitor Falls Back To Centre
         Rect screens = new(
             SystemParameters.VirtualScreenLeft,
             SystemParameters.VirtualScreenTop,
@@ -139,7 +138,6 @@ public partial class MainWindow : Window
 
     private void ConfirmClose(object? sender, CancelEventArgs eventArgs)
     {
-        // The Update Closes The Window Itself Once Downloaded
         if (IsUpdating && !ClosesWithoutAsking)
         {
             eventArgs.Cancel = true;
@@ -153,7 +151,6 @@ public partial class MainWindow : Window
             return;
         }
 
-        // Closing Is The One Place Settings Are Saved
         _mainViewModel.Stop();
         if (WindowState == WindowState.Normal)
         {
@@ -165,13 +162,10 @@ public partial class MainWindow : Window
 
     private void SetUpBrowser(CoreWebView2 browser)
     {
-        // Page Background Before The First Paint, No White Flash
         WebView.WebView.DefaultBackgroundColor = Drawing.Color.FromArgb(0x20, 0x20, 0x20);
 
-        // Browser Keys Like F5 And Ctrl P Stay Off
         browser.Settings.AreBrowserAcceleratorKeysEnabled = false;
 
-        // Ctrl Wheel And Touchpad Pinch Never Resize The Whole App
         browser.Settings.IsZoomControlEnabled = false;
         browser.Settings.IsPinchZoomEnabled = false;
     }

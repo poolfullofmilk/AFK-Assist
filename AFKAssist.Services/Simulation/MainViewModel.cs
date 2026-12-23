@@ -11,7 +11,6 @@ namespace AFKAssist.Services.Simulation;
 
 public sealed class MainViewModel
 {
-    // Limits Shared With The Page
     public const int MinimumSpeed = 1;
     public const int MaximumSpeed = 10;
     public const int MaximumDurationHours = 8;
@@ -43,7 +42,6 @@ public sealed class MainViewModel
         new(480, "8h", false),
     ];
 
-    // Zero Means The Next Midnight
     private static readonly Preset[] s_clockPresets =
     [
         new(30, "+30m", false),
@@ -52,7 +50,6 @@ public sealed class MainViewModel
         new(0, "Midnight", false),
     ];
 
-    // Hold And Gap Ranges In Milliseconds
     private static readonly (int Minimum, int Maximum) s_keyTapMilliseconds = (70, 160);
     private static readonly (int Minimum, int Maximum) s_keyHoldMilliseconds = (1000, 3000);
     private static readonly (int Minimum, int Maximum) s_mouseClickMilliseconds = (60, 140);
@@ -70,10 +67,8 @@ public sealed class MainViewModel
     private bool _isAutoPaused;
     private bool _isGameAutoSelected;
 
-    // Any State The Page Shows Moved
     public event Action? Changed;
 
-    // Once A Second While Running
     public event Action? Ticked;
 
     public bool MouseLeftClickEnabled { get; set; }
@@ -96,7 +91,6 @@ public sealed class MainViewModel
     public double ProgressPercentage { get; private set; }
     public Notice? Notice { get; private set; }
 
-    // Kept For The Window Instead Of Bound
     public double? WindowLeft { get; set; }
     public double? WindowTop { get; set; }
 
@@ -137,7 +131,6 @@ public sealed class MainViewModel
 
             field = value;
 
-            // Carry The Time Over To The Other Mode
             if (value)
             {
                 ShowClockTime(DateTime.Now + DurationFromBoxes);
@@ -193,7 +186,6 @@ public sealed class MainViewModel
         set => field = LogToggle(field, value, "Move Mouse");
     }
 
-    // An Empty Key Means Automatic
     public string SelectedGameKey
     {
         get;
@@ -272,7 +264,6 @@ public sealed class MainViewModel
         _ = Task.Run(RunLog.DeleteExpired);
         RestoreSettings();
 
-        // Restoring Settings Is Not Activity
         LogEntries.Clear();
 
         _ = LoadAvailableGamesAsync();
@@ -348,7 +339,6 @@ public sealed class MainViewModel
 
     public void RefreshKeyNames()
     {
-        // A Layout Switch Renames Every Key
         InputSimulator.ForgetKeyNames();
         NotifyChanged();
     }
@@ -383,7 +373,6 @@ public sealed class MainViewModel
 
         UpdateTimeLabels();
 
-        // Every Await Returns To The Dispatcher
         _ = RunAsync(_cancellation.Token);
     }
 
@@ -471,7 +460,6 @@ public sealed class MainViewModel
 
     private void ShowClockTime(DateTime stopAt)
     {
-        // Round Up So The Run Never Ends Short
         var roundedStopAt = stopAt.AddSeconds(stopAt.Second == 0 ? 0 : 60 - stopAt.Second);
 
         (DurationHours, DurationMinutes) = (roundedStopAt.Hour, roundedStopAt.Minute);
@@ -544,7 +532,6 @@ public sealed class MainViewModel
         StartDelayMinutes = (int)Math.Clamp(settings.StartDelayMinutes, 0, MaximumMinutes);
         StartDelaySeconds = (int)Math.Clamp(settings.StartDelaySeconds, 0, MaximumSeconds);
 
-        // The Mode Converts The Boxes So It Goes First
         RunUntilEnabled = settings.RunUntil;
         DurationHours = (int)Math.Clamp(settings.DurationHours, 0, HoursMaximum);
         DurationMinutes = (int)Math.Clamp(settings.DurationMinutes, 0, MaximumMinutes);
@@ -567,7 +554,6 @@ public sealed class MainViewModel
 
         AvailableGames.AddRange(games);
 
-        // A Missing Game Falls Back To Automatic
         if (AvailableGames.All(game => game.Key != SelectedGameKey))
         {
             SelectedGameKey = string.Empty;
@@ -594,10 +580,7 @@ public sealed class MainViewModel
                 RunScheduleAsync(cancellationToken)
             );
         }
-        catch (OperationCanceledException)
-        {
-            // Stop Was Pressed Or The Run Ended
-        }
+        catch (OperationCanceledException) { }
         catch (Exception exception)
         {
             AppendLog(
@@ -622,7 +605,6 @@ public sealed class MainViewModel
         AppendLog($"Waiting {Formatter.FormatDuration(delay)}");
         await Task.Delay(delay, cancellationToken);
 
-        // The Delay Sits Outside The Run
         _runStopwatch.Restart();
     }
 
@@ -634,14 +616,12 @@ public sealed class MainViewModel
 
         while (await timer.WaitForNextTickAsync(cancellationToken))
         {
-            // The Labels Only Move Once A Second
             if ((int)_runStopwatch.Elapsed.TotalSeconds != _shownSecond)
             {
                 _shownSecond = (int)_runStopwatch.Elapsed.TotalSeconds;
                 UpdateTimeLabels();
             }
 
-            // Clock Time Keeps Running While Paused
             if ((RunUntilEnabled || !IsPaused) && RemainingTime <= TimeSpan.Zero)
             {
                 Finish("Finished", LogKind.Success);
@@ -683,12 +663,10 @@ public sealed class MainViewModel
             var minute = (int)(elapsedSeconds / 60.0);
             var secondWithinMinute = elapsedSeconds - (minute * 60.0);
 
-            // A Speed Change While Paused Takes Effect At Once
             if (minute != scheduledMinute || SimulationsPerMinute != scheduledSpeed)
             {
                 schedule = CreateMinuteSchedule(SimulationsPerMinute);
 
-                // A Mid Minute Rebuild Skips Slots Already Gone
                 scheduleIndex =
                     minute == scheduledMinute
                         ? schedule.Count(dueSecond => dueSecond < secondWithinMinute)
@@ -706,12 +684,10 @@ public sealed class MainViewModel
 
             if (IsPaused || elapsedSeconds < _nextDueSeconds)
             {
-                // Short Hops Keep Pause And Stop Responsive
                 await poll.WaitForNextTickAsync(cancellationToken);
                 continue;
             }
 
-            // Late Slots Fire Back To Back Like A Burst
             if (scheduleIndex < schedule.Length && secondWithinMinute >= schedule[scheduleIndex])
             {
                 scheduleIndex++;
@@ -719,7 +695,6 @@ public sealed class MainViewModel
 
             lastActionSeconds = elapsedSeconds;
 
-            // The Countdown Points At The Next Slot
             _nextDueSeconds = NextDueSeconds(
                 scheduledMinute,
                 schedule,
@@ -737,7 +712,6 @@ public sealed class MainViewModel
         double lastActionSeconds
     )
     {
-        // No Stretch Stays Quiet Long Enough To Get Kicked
         return Math.Min(
             (minute * 60.0) + (index < schedule.Length ? schedule[index] : 60.0),
             lastActionSeconds + MaximumQuietSeconds
@@ -746,7 +720,6 @@ public sealed class MainViewModel
 
     private double[] CreateMinuteSchedule(int simulationsPerMinute)
     {
-        // A Human Minute Is Never Exactly Like The Last
         if (RandomizeEnabled)
         {
             return CreateBurstSchedule(
@@ -786,7 +759,6 @@ public sealed class MainViewModel
 
         var dueSeconds = new double[simulationsPerMinute];
 
-        // Actions Huddle Into Bursts With Quiet Between Them
         for (var index = 0; index < simulationsPerMinute; index++)
         {
             dueSeconds[index] = Math.Clamp(
@@ -804,10 +776,8 @@ public sealed class MainViewModel
     {
         var gameKey = PreferredGameKey;
 
-        // Input Only Reaches The Game
         if (SwitchToGameEnabled && !GameWindowFocus.IsForeground())
         {
-            // A Closed Game Ends The Run
             if (gameKey is not null && !GameWindowFocus.IsRunning())
             {
                 Finish("Stopped Game Closed", LogKind.Warning);
@@ -823,7 +793,6 @@ public sealed class MainViewModel
 
         if (RandomizeEnabled && actionCount > 1)
         {
-            // A Different Slice Runs Each Time
             Random.Shared.Shuffle(actions);
             actionCount = InputSimulator.RandomInRange((1, actionCount));
         }
@@ -894,43 +863,33 @@ public sealed class MainViewModel
 
     private SimulationAction KeyAction(SimulatedKey key)
     {
-        return new(
-            $"{(HoldKeysEnabled ? "Held" : "Pressed")} {KeyLabel(key)}",
-            ActionKind.Key,
-            _ =>
-                InputSimulator.PressKeyAsync(
-                    key,
-                    NextMilliseconds(HoldKeysEnabled ? s_keyHoldMilliseconds : s_keyTapMilliseconds)
-                )
+        return new($"{(HoldKeysEnabled ? "Held" : "Pressed")} {KeyLabel(key)}", ActionKind.Key, _ =>
+            InputSimulator.PressKeyAsync(
+                key,
+                NextMilliseconds(HoldKeysEnabled ? s_keyHoldMilliseconds : s_keyTapMilliseconds)
+            )
         );
     }
 
     private static SimulationAction MoveAction()
     {
-        return new(
-            "Moved Mouse",
-            ActionKind.Move,
-            token =>
-                InputSimulator.MoveMouseNaturallyAsync(GameWindowFocus.ForegroundBounds(), token)
+        return new("Moved Mouse", ActionKind.Move, token =>
+            InputSimulator.MoveMouseNaturallyAsync(GameWindowFocus.ForegroundBounds(), token)
         );
     }
 
     private SimulationAction ClickAction(bool isRightButton)
     {
-        return new(
-            $"Clicked {(isRightButton ? "Right" : "Left")} Mouse",
-            ActionKind.Click,
-            _ =>
-                InputSimulator.ClickMouseAsync(
-                    isRightButton,
-                    NextMilliseconds(s_mouseClickMilliseconds)
-                )
+        return new($"Clicked {(isRightButton ? "Right" : "Left")} Mouse", ActionKind.Click, _ =>
+            InputSimulator.ClickMouseAsync(
+                isRightButton,
+                NextMilliseconds(s_mouseClickMilliseconds)
+            )
         );
     }
 
     private async Task FocusGameAsync(CancellationToken cancellationToken)
     {
-        // The First Attempt Rides On The Start Click
         if (!FocusGame())
         {
             await Task.Delay(FocusSettleDelayMilliseconds, cancellationToken);
@@ -941,7 +900,6 @@ public sealed class MainViewModel
             }
         }
 
-        // The Target Window Needs A Moment
         await Task.Delay(FocusSettleDelayMilliseconds, cancellationToken);
     }
 
@@ -954,7 +912,6 @@ public sealed class MainViewModel
             return false;
         }
 
-        // Automatic Pins The First Game It Finds
         if (PreferredGameKey is null)
         {
             SelectedGameKey = focusedGameKey;
@@ -984,7 +941,6 @@ public sealed class MainViewModel
         ElapsedLabel = Formatter.FormatDuration(elapsed);
         RemainingLabel = Formatter.FormatDuration(RemainingTime);
 
-        // Clock Mode Measures Progress In Wall Time
         var totalTime = RunUntilEnabled ? _stopAt - _runStartedAt : DurationFromBoxes;
         var doneTime = RunUntilEnabled ? DateTime.Now - _runStartedAt : elapsed;
 
@@ -992,7 +948,6 @@ public sealed class MainViewModel
             totalTime > TimeSpan.Zero ? Math.Clamp(doneTime / totalTime * 100.0, 0.0, 100.0) : 0.0;
         Ticked?.Invoke();
 
-        // The End Time Only Moves When Its Minute Does
         if (EndsAt.Minute != _shownEndMinute)
         {
             _shownEndMinute = EndsAt.Minute;

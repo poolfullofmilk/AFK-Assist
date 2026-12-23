@@ -1,4 +1,3 @@
-// Escape Closes An Open Menu First, Focus Goes Back To Its Button
 window.addEventListener(
     "keydown",
     (event) => {
@@ -13,7 +12,6 @@ window.addEventListener(
     true
 );
 
-// An Info Icon Inside A Switch Label Never Toggles The Switch
 document.addEventListener("click", (event) => {
     if (event.target instanceof Element && event.target.closest(".info-icon")) {
         event.preventDefault();
@@ -21,7 +19,6 @@ document.addEventListener("click", (event) => {
 });
 
 window.afkShell = {
-    // The Next Key Pressed Becomes The Custom Key, Escape Or A Click Cancels
     captureKey: () =>
         new Promise((resolve) => {
             const modifiers = [16, 17, 18, 91, 92];

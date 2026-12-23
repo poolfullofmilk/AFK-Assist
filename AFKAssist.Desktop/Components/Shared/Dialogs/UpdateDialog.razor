@@ -28,7 +28,6 @@
             }
             @if (_isInstalling)
             {
-                @* Download Progress *@
                 <MudStack Spacing="1"
                           Class="mt-2">
                     <MudProgressLinear Color="Color.Info"
@@ -55,7 +54,6 @@
         </MudStack>
     </DialogContent>
     <DialogActions>
-        @* Update Button *@
         <MudButton Variant="Variant.Filled"
                    Color="Color.Info"
                    StartIcon="@(_isInstalling ? null : Icons.Material.Rounded.SystemUpdateAlt)"

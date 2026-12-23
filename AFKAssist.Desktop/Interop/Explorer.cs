@@ -13,9 +13,7 @@ public static class Explorer
             Directory.CreateDirectory(folder);
         }
         catch (Exception exception) when (exception is IOException or UnauthorizedAccessException)
-        {
-            // Explorer Reports A Missing Folder Itself
-        }
+        { }
 
         Start(new ProcessStartInfo("explorer.exe", $"\"{folder}\""));
     }
@@ -33,7 +31,6 @@ public static class Explorer
         }
         catch (Win32Exception exception)
         {
-            // A Failed Shell Launch Never Fails What Asked
             RunLog.WriteError("Failed To Open Shell", exception);
         }
     }

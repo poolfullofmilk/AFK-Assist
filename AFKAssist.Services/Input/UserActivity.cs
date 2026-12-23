@@ -39,7 +39,6 @@ internal static unsafe partial class UserActivity
 
     private static nint Record(int code, nint message, nint data, int flagsOffset, int injectedFlag)
     {
-        // SendInput Carries The Injected Flag So Only Hands Count
         if (code >= 0 && (Marshal.ReadInt32(data, flagsOffset) & injectedFlag) == 0)
         {
             LastInputTick = Environment.TickCount64;

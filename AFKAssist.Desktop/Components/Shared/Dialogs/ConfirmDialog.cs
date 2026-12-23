@@ -10,7 +10,6 @@ public static class ConfirmDialog
         string message
     )
     {
-        // A Close Button Would Read As A Third Answer
         var dialog = await dialogService.ShowAsync<YesNoDialog>(
             title,
             new DialogParameters<YesNoDialog> { { yesNoDialog => yesNoDialog.Message, message } },
