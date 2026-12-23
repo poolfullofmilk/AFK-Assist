@@ -1,7 +1,9 @@
+using System.Collections.Concurrent;
 using System.ComponentModel;
 using System.Runtime.CompilerServices;
 using System.Runtime.InteropServices;
 using AFKAssist.Services.Games;
+using AFKAssist.Services.Storage;
 
 namespace AFKAssist.Services.Input;
 
@@ -26,6 +28,8 @@ internal static partial class InputSimulator
     private const uint MouseEventLeftUp = 0x0004;
     private const uint MouseEventRightDown = 0x0008;
     private const uint MouseEventRightUp = 0x0010;
+
+    private static readonly ConcurrentDictionary<Action<bool>, bool> s_held = new();
 
     private const int MinimumSlideSteps = 24;
     private const int MaximumSlideSteps = 320;
@@ -113,6 +117,21 @@ internal static partial class InputSimulator
         var second = Random.Shared.NextDouble();
 
         return Math.Sqrt(-2 * Math.Log(first)) * Math.Cos(Math.Tau * second);
+    }
+
+    public static void ReleaseHeld()
+    {
+        foreach (var send in s_held.Keys)
+        {
+            try
+            {
+                Release(send);
+            }
+            catch (Win32Exception exception)
+            {
+                RunLog.WriteError("Failed To Release A Key", exception);
+            }
+        }
     }
 
     public static Task PressKeyAsync(SimulatedKey key, int holdMilliseconds) =>
@@ -206,10 +225,19 @@ internal static partial class InputSimulator
 
     private static async Task HoldAsync(Action<bool> send, int holdMilliseconds)
     {
+        s_held[send] = true;
         send(false);
 
         await Task.Delay(holdMilliseconds).ConfigureAwait(false);
-        send(true);
+        Release(send);
+    }
+
+    private static void Release(Action<bool> send)
+    {
+        if (s_held.TryRemove(send, out _))
+        {
+            send(true);
+        }
     }
 
     private static async Task SlideMouseAsync(

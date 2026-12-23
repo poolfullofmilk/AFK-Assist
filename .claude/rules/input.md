@@ -18,7 +18,7 @@ paths:
 - Mouse moves are relative, so Windows applies pointer speed and Enhance Pointer Precision: a fast slide can end past the `KeepInside` margin. Games reading raw input see the deltas as sent.
 - UIPI blocks input into an elevated window and Windows never names it as the cause: an elevated game needs AFK Assist elevated too.
 - `InputSimulator` uses `ConfigureAwait(false)` on every await: a glide is hundreds of steps, and posting each to the dispatcher starved rendering. `ExecuteSimulationAsync` awaits it without, so the log and counters are back on the UI thread.
-- Key and click holds await `Task.Delay` without a token: cancelling mid-hold leaves the key down inside the game. So a key may stay down for the rest of its hold after Stop, up to three seconds.
+- Key and click holds await `Task.Delay` without a token, because cancelling mid-hold left the key down inside the game. Pause and the end of a run let go of what is held at once (`ReleaseHeld`), or closing the app leaves the key down for good.
 
 ## Detection
 

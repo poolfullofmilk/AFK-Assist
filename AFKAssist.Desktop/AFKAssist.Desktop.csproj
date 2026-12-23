@@ -14,7 +14,7 @@
         <DebugType>embedded</DebugType>
         <Description>Keeps A Game Active While You Are Away By Simulating Keyboard And Mouse Input</Description>
         <Copyright>Copyright 2026</Copyright>
-        <Version>1.10</Version>
+        <Version>1.11</Version>
         <AssemblyTitle>AFK Assist</AssemblyTitle>
         <Product>AFK Assist</Product>
         <Company>poolfullofmilk</Company>

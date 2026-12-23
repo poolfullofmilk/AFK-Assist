@@ -380,6 +380,7 @@ public sealed class MainViewModel
     {
         IsPaused = true;
         _runStopwatch.Stop();
+        InputSimulator.ReleaseHeld();
         AppendLog(reason);
     }
 
@@ -411,6 +412,7 @@ public sealed class MainViewModel
 
         _cancellation?.Cancel();
         _runStopwatch.Stop();
+        InputSimulator.ReleaseHeld();
 
         IsRunning = false;
         IsPaused = false;
