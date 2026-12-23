@@ -247,7 +247,7 @@ The look is `SoTF.Editor`'s: `Theming/AppTheme` and the stylesheet's tokens and 
 
 Load-bearing pieces:
 
-- **The tray is a WinForms `NotifyIcon`** with the native dark menu from `WiFiWatch` (`TrayMenu`): Start, Pause or Resume, Stop, Open, Exit. Minimising hides the window, a left click or Open shows it again, and Exit closes it so `Closing` still saves. A second launch signals the first through a named `EventWaitHandle` and only shows it.
+- **The tray is a WinForms `NotifyIcon`** with the native dark menu (`TrayMenu`): Start, Pause or Resume, Stop, Open, Exit. Minimising hides the window, a left click or Open shows it again, and Exit closes it so `Closing` still saves. A second launch signals the first through a named `EventWaitHandle` and only shows it.
 - **Closing stops the run, then saves.** `Stop` logs the summary and closes the run file; the close button still exits the app with no Keep Running dialog.
 - **Custom key capture** is `afkShell.captureKey` in `AppShell.js`: the next `keydown` anywhere in the page resolves with its `keyCode`, which is the Windows virtual key. Bare Shift, Ctrl, Alt and Windows keys are skipped, Escape, a click or the window losing focus cancel with `0`. The custom key checkbox is disabled until a key is picked, which is why `CustomKeyEnabled` alone means a usable key everywhere in the view model.
 - **WebView2** keeps its profile in `%AppData%\AFK Assist\WebView2`, has its browser keys and zoom off, and paints `#202020` before the first frame.

@@ -226,6 +226,7 @@ html, body {
 }
 
     .mud-tooltip.mud-tooltip-default.mud-tooltip-arrow::after {
+        margin: -1px;
         border-color: var(--tooltip-surface) transparent transparent transparent;
     }
 
