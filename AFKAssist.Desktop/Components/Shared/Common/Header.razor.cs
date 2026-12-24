@@ -2,16 +2,10 @@ using Microsoft.AspNetCore.Components;
 
 namespace AFKAssist.Desktop.Components.Shared.Common;
 
-public partial class Header
+public sealed partial class Header
 {
     [Parameter]
-    public string? Title { get; set; }
-
-    [Parameter]
-    public string? Icon { get; set; }
-
-    [Parameter]
-    public string? Info { get; set; }
+    public required string Title { get; set; }
 
     [Parameter]
     public RenderFragment? TitleContent { get; set; }

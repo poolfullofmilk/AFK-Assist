@@ -12,14 +12,15 @@
                     @($"Version {AppInfo.VersionText} · {AppInfo.Author}")
                 </MudText>
             </MudStack>
-            <MudText Typo="Typo.body1"
+            <MudText Typo="Typo.body2"
                      Class="text-relaxed">
                 Keeps a game from marking you idle by pressing keys, clicking and gliding the mouse on a human schedule while you are away
             </MudText>
             <MudStack Row>
-                <MudButton Variant="Variant.Filled"
+                <MudButton Variant="Variant.Text"
                            Color="Color.Info"
                            Size="Size.Small"
+                           Class="ml-n2"
                            StartIcon="@Icons.Custom.Brands.GitHub"
                            Href="@AppInfo.RepositoryUrl">
                     GitHub Project

@@ -30,6 +30,7 @@ internal static partial class InputSimulator
     private const uint MouseEventRightUp = 0x0010;
 
     private static readonly ConcurrentDictionary<Action<bool>, bool> s_held = new();
+    private static volatile bool s_isGlideStopped;
 
     private const int MinimumSlideSteps = 24;
     private const int MaximumSlideSteps = 320;
@@ -121,6 +122,8 @@ internal static partial class InputSimulator
 
     public static void ReleaseHeld()
     {
+        s_isGlideStopped = true;
+
         foreach (var send in s_held.Keys)
         {
             try
@@ -153,10 +156,15 @@ internal static partial class InputSimulator
         CancellationToken cancellationToken
     )
     {
+        s_isGlideStopped = false;
         var travelledX = 0.0;
         var travelledY = 0.0;
 
-        for (var slidesLeft = RandomInRange(s_outwardSlideCount); slidesLeft > 0; slidesLeft--)
+        for (
+            var slidesLeft = RandomInRange(s_outwardSlideCount);
+            slidesLeft > 0 && !s_isGlideStopped;
+            slidesLeft--
+        )
         {
             var angle =
                 Random.Shared.NextDouble() < AnyDirectionChance
@@ -179,7 +187,7 @@ internal static partial class InputSimulator
             travelledY += deltaY;
         }
 
-        if (Random.Shared.NextDouble() >= ReturnChance)
+        if (s_isGlideStopped || Random.Shared.NextDouble() >= ReturnChance)
         {
             return;
         }
@@ -262,7 +270,7 @@ internal static partial class InputSimulator
         var sentX = 0;
         var sentY = 0;
 
-        for (var stepIndex = 1; stepIndex <= stepCount; stepIndex++)
+        for (var stepIndex = 1; stepIndex <= stepCount && !s_isGlideStopped; stepIndex++)
         {
             var travelled = Ease((double)stepIndex / stepCount, sharpness);
             var rest = 1 - travelled;

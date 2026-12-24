@@ -2,13 +2,8 @@ using Microsoft.AspNetCore.Components;
 
 namespace AFKAssist.Desktop.Components.Shared.Common;
 
-public partial class InfoIcon
+public sealed partial class InfoIcon
 {
     [Parameter]
     public required string Text { get; set; }
-
-    [Parameter]
-    public bool Warning { get; set; }
-
-    private string? IconStyle => Warning ? null : "color:var(--tonal-info-text)";
 }

@@ -21,4 +21,11 @@ public static class LogKindColors
     {
         return kind == LogKind.Error ? Severity.Error : Severity.Warning;
     }
+
+    public static string IconOf(LogKind kind)
+    {
+        return kind == LogKind.Error
+            ? Icons.Material.Rounded.Error
+            : Icons.Material.Rounded.Warning;
+    }
 }

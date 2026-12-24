@@ -3,11 +3,24 @@ using MudBlazor;
 
 namespace AFKAssist.Desktop.Components.Shared.Common;
 
-public sealed class NumberField<T> : MudNumericField<T>
+public sealed class NumberField : MudNumericField<int>
 {
     public NumberField()
     {
         Variant = Variant.Outlined;
+        Margin = Margin.Dense;
+        Immediate = true;
+        Min = 0;
+    }
+
+    protected override void OnParametersSet()
+    {
+        base.OnParametersSet();
+        UserAttributes = new Dictionary<string, object?>(UserAttributes)
+        {
+            [nameof(MudInput<>.NumericUpIcon)] = Icons.Material.Rounded.KeyboardArrowUp,
+            [nameof(MudInput<>.NumericDownIcon)] = Icons.Material.Rounded.KeyboardArrowDown,
+        };
     }
 
     protected override void BuildRenderTree(RenderTreeBuilder builder)
@@ -24,15 +37,9 @@ public sealed class NumberField<T> : MudNumericField<T>
     {
         get
         {
-            var value = ReadValue;
-            if (value is null)
-            {
-                return "number-field";
-            }
-
-            var atMin = Comparer<T>.Default.Compare(value, Min) <= 0;
-            var atMax = Comparer<T>.Default.Compare(value, Max) >= 0;
-            return $"number-field{(atMin ? " at-min" : "")}{(atMax ? " at-max" : "")}";
+            var isAtMinimum = ReadValue <= Min;
+            var isAtMaximum = ReadValue >= Max;
+            return $"number-field{(isAtMinimum ? " at-min" : "")}{(isAtMaximum ? " at-max" : "")}";
         }
     }
 }

@@ -21,6 +21,6 @@ Opening the app needs no question (the owner). Whatever presses Start, injects i
 ## Screenshot
 
 - `Screenshots/Running.png` is a CDP capture of a Debug build at 1186 x 723 and scale 1.25, during a run, so it needs the owner's word.
-- It has Switch To Game off and no game open, so input lands on AFK Assist itself, Speed 10 and `15m`.
-- Every toggle writes a log line: set the state, close with `CloseMainWindow` so it saves, and capture on a second start.
+- It has Switch to Game off and no game open, so input lands on AFK Assist itself, Speed 10 and `15m`.
+- Every switch under Options writes a log line: set the state, close with `CloseMainWindow` so it saves, and capture on a second start.
 - Confirm the app is in the foreground, Start, wait about a minute, capture, Stop, and confirm the foreground never changed.

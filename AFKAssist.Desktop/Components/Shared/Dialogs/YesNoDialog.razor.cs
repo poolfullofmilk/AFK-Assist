@@ -3,7 +3,7 @@ using MudBlazor;
 
 namespace AFKAssist.Desktop.Components.Shared.Dialogs;
 
-public partial class YesNoDialog
+public sealed partial class YesNoDialog
 {
     [CascadingParameter]
     public required IMudDialogInstance MudDialog { get; set; }

@@ -10,7 +10,7 @@ using MudBlazor;
 
 namespace AFKAssist.Desktop.Components;
 
-public partial class Home : IDisposable
+public sealed partial class Home : IDisposable
 {
     [Inject]
     public required MainViewModel MainViewModel { get; set; }
@@ -24,12 +24,15 @@ public partial class Home : IDisposable
     [Inject]
     public required IJSRuntime JavaScript { get; set; }
 
+    private MudMenu? _menu;
     private ReleaseInfo? _availableUpdate;
+    private bool _isCheckingForUpdates;
+    private bool _answersCheck;
 
     private bool IsLocked => !MainViewModel.CanEditConfiguration;
 
     private string StartIcon =>
-        MainViewModel.IsRunning && !MainViewModel.IsPaused
+        MainViewModel.StartButtonLabel == "Pause"
             ? Icons.Material.Rounded.Pause
             : Icons.Material.Rounded.PlayArrow;
 
@@ -61,7 +64,6 @@ public partial class Home : IDisposable
     private async Task CaptureCustomKeyAsync()
     {
         MainViewModel.IsCapturingCustomKey = true;
-        StateHasChanged();
         var keyCode = await JavaScript.InvokeAsync<int>("afkShell.captureKey");
         MainViewModel.ApplyCapturedKey((ushort)keyCode);
     }
@@ -86,34 +88,56 @@ public partial class Home : IDisposable
 
     private async Task ShowAboutAsync()
     {
+        await (_menu?.CloseMenuAsync() ?? Task.CompletedTask);
         await DialogService.ShowAsync<AboutDialog>(
             (string?)null,
-            new DialogOptions { MaxWidth = MaxWidth.ExtraSmall, FullWidth = true }
+            new DialogOptions { FullWidth = true }
         );
     }
 
     private async Task CheckForUpdatesAsync(bool invokedManually)
     {
-        var latest = await Updater.CheckAsync();
-        if (latest is null)
-        {
-            if (invokedManually)
-            {
-                Snackbar.Add("Unable to check for updates", Severity.Warning);
-            }
+        var isAlreadyChecking = _isCheckingForUpdates;
+        _isCheckingForUpdates = true;
 
+        if (invokedManually)
+        {
+            _answersCheck = true;
+            await (_menu?.CloseMenuAsync() ?? Task.CompletedTask);
+        }
+
+        if (isAlreadyChecking)
+        {
             return;
         }
 
-        if (latest.Version > AppInfo.Version)
+        try
         {
-            _availableUpdate = latest;
-            StateHasChanged();
-            await UpdateDialog.ShowAsync(DialogService, latest);
+            var latest = await Updater.CheckAsync();
+            if (latest is null)
+            {
+                if (_answersCheck)
+                {
+                    Snackbar.Add("Unable to check for updates", Severity.Warning);
+                }
+
+                return;
+            }
+
+            if (latest.Version > AppInfo.Version)
+            {
+                _availableUpdate = latest;
+                StateHasChanged();
+                await UpdateDialog.ShowAsync(DialogService, latest);
+            }
+            else if (_answersCheck)
+            {
+                Snackbar.Add("You have the latest version", Severity.Success);
+            }
         }
-        else if (invokedManually)
+        finally
         {
-            Snackbar.Add("You have the latest version", Severity.Success);
+            (_isCheckingForUpdates, _answersCheck) = (false, false);
         }
     }
 

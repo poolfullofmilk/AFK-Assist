@@ -10,8 +10,6 @@ public static class RunLog
 
     private static StreamWriter? s_writer;
 
-    public static bool IsOpen => s_writer is not null;
-
     public static void Open()
     {
         try
@@ -56,7 +54,7 @@ public static class RunLog
             Directory.CreateDirectory(AppInfo.LogsDirectory);
             File.AppendAllText(
                 s_errorPath,
-                $"{DateTime.Now:yyyy-MM-dd HH:mm:ss}   {message} {exception.GetType().Name}{Environment.NewLine}"
+                $"{DateTime.Now:yyyy-MM-dd HH:mm:ss}   {message}: Error={exception.GetType().Name}{Environment.NewLine}"
             );
         }
         catch { }

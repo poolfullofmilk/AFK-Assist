@@ -3,7 +3,7 @@ using Microsoft.AspNetCore.Components;
 
 namespace AFKAssist.Desktop.Components.Shared.Common;
 
-public partial class TimePanel : IDisposable
+public sealed partial class TimePanel : IDisposable
 {
     [Inject]
     public required MainViewModel MainViewModel { get; set; }

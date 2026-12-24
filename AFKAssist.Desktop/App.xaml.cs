@@ -9,7 +9,7 @@ using MudBlazor.Services;
 
 namespace AFKAssist.Desktop;
 
-public partial class App : Application
+public sealed partial class App : Application
 {
     private EventWaitHandle? _showSignal;
 
@@ -58,7 +58,10 @@ public partial class App : Application
         };
         TaskScheduler.UnobservedTaskException += (_, exceptionArgs) =>
         {
-            RunLog.WriteError("Failed In A Background Task", exceptionArgs.Exception);
+            RunLog.WriteError(
+                "Failed In A Background Task",
+                exceptionArgs.Exception.GetBaseException()
+            );
             exceptionArgs.SetObserved();
         };
 
@@ -71,12 +74,12 @@ public partial class App : Application
         {
             configuration.SnackbarConfiguration.SuccessIcon = Icons.Material.Rounded.CheckCircle;
             configuration.SnackbarConfiguration.WarningIcon = Icons.Material.Rounded.Warning;
-            configuration.SnackbarConfiguration.InfoIcon = Icons.Material.Rounded.Info;
             configuration.SnackbarConfiguration.ErrorIcon = Icons.Material.Rounded.Error;
             configuration.SnackbarConfiguration.PositionClass = Defaults
                 .Classes
                 .Position
                 .BottomRight;
+            configuration.SnackbarConfiguration.ShowCloseIcon = false;
 
             configuration.SnackbarConfiguration.MaximumOpacity = 92;
             configuration.SnackbarConfiguration.ShowTransitionDuration = 200;
@@ -90,6 +93,7 @@ public partial class App : Application
 
         var window = new MainWindow(services.BuildServiceProvider(), mainViewModel);
         MainWindow = window;
+        SessionEnding += (_, _) => window.IsUpdating = false;
         ThreadPool.RegisterWaitForSingleObject(
             _showSignal,
             (_, _) => Dispatcher.InvokeAsync(window.ShowFromTray),

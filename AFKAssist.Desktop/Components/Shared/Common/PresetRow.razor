@@ -2,8 +2,9 @@
             Class="setting-choices">
     @foreach (var preset in Presets)
     {
-        <MudButton Variant="Variant.Filled"
-                   Color="@(MainViewModel.IsPresetActive(preset) ? Color.Info : Color.Default)"
+        var isPicked = MainViewModel.IsPresetActive(preset);
+        <MudButton Variant="@(isPicked ? Variant.Filled : Variant.Text)"
+                   Color="@(isPicked ? Color.Info : Color.Default)"
                    Size="Size.Small"
                    Disabled="Disabled"
                    OnClick="() => OnPicked.InvokeAsync(preset)">

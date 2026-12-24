@@ -82,10 +82,6 @@
     backdrop-filter: var(--glass-blur);
 }
 
-.inset {
-    background-color: var(--inset-fill) !important;
-}
-
 .rounded-panel {
     border-radius: var(--radius-panel) !important;
 }
@@ -100,8 +96,9 @@
     min-width: 1130px;
 }
 
-.game-select .mud-input {
-    font-size: 0.875rem;
+.mud-checkbox > .mud-typography,
+.mud-input.mud-input-outlined {
+    font-size: var(--mud-typography-body2-size);
 }
 
 .fill-column {
@@ -154,10 +151,6 @@
     box-shadow: var(--mud-elevation-1);
 }
 
-.mud-switch .mud-tooltip-root {
-    vertical-align: middle;
-}
-
 .side-panel {
     width: var(--side-width);
     flex-shrink: 0;
@@ -184,13 +177,6 @@
     line-height: 1.6 !important;
 }
 
-html, body {
-    margin: 0;
-    background-color: var(--mud-palette-background);
-    color: var(--mud-palette-text-primary);
-    font-family: var(--mud-typography-default-family);
-}
-
 .mud-tooltip.mud-tooltip-default {
     max-width: 320px !important;
     padding: 6px 10px;
@@ -209,6 +195,10 @@ html, body {
 
 .mud-popover-provider:has(.mud-popover-open .mud-menu-list) .mud-tooltip {
     visibility: hidden;
+}
+
+.mud-popover .mud-list-item-clickable:hover {
+    background-color: color-mix(in srgb, var(--mud-palette-black) 12%, transparent) !important;
 }
 
 #blazor-error-ui {
@@ -260,13 +250,6 @@ html, body {
     transition: background-color var(--quick), color var(--quick), opacity var(--quick);
 }
 
-.mud-button-filled,
-.mud-button-filled:hover,
-.mud-button-filled:focus-visible,
-.mud-button-filled:active {
-    box-shadow: var(--mud-elevation-1);
-}
-
 .mud-button-filled.mud-button-filled-info:not(:disabled, .mud-disabled) {
     background-color: var(--tonal-info);
     color: var(--tonal-info-text);
@@ -287,21 +270,6 @@ html, body {
         background-color: var(--tonal-error-hover);
     }
 
-.mud-alert-text-info {
-    background-color: var(--tonal-info);
-}
-
-    .mud-alert-text-info,
-    .mud-alert-text-info .mud-alert-icon {
-        color: var(--tonal-info-text);
-    }
-
-.mud-chip.mud-chip-selected.mud-chip-color-info {
-    background-color: var(--tonal-info);
-    color: var(--tonal-info-text);
-    box-shadow: none;
-}
-
 .mud-input.mud-input-outlined {
     border-radius: var(--mud-default-borderradius);
     background-color: var(--inset-fill);
@@ -316,9 +284,9 @@ html, body {
         border-color: var(--mud-palette-info);
     }
 
-.mud-input-control:focus-within .mud-input-label {
-    color: var(--mud-palette-info);
-}
+    .mud-input.mud-input-outlined:focus-within ~ label.mud-input-label {
+        color: var(--mud-palette-info);
+    }
 
 .mud-button-text-size-small:has(.mud-button-icon-start) {
     padding-inline: 10px;
@@ -356,5 +324,6 @@ html, body {
 
     .setting-choices > .mud-button-root {
         min-width: 0;
+        padding-inline: 10px;
         white-space: nowrap;
     }

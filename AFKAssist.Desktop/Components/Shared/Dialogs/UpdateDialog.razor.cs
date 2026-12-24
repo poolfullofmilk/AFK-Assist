@@ -12,7 +12,7 @@ using MudBlazor;
 
 namespace AFKAssist.Desktop.Components.Shared.Dialogs;
 
-public partial class UpdateDialog
+public sealed partial class UpdateDialog
 {
     [CascadingParameter]
     public required IMudDialogInstance MudDialog { get; set; }
@@ -26,7 +26,9 @@ public partial class UpdateDialog
     [Parameter]
     public required ReleaseInfo Release { get; set; }
 
+    private MudButton? _updateButton;
     private bool _isInstalling;
+    private bool _refocus;
     private List<string> _notes = [];
 
     private long _received;
@@ -35,7 +37,7 @@ public partial class UpdateDialog
 
     private string ProgressText =>
         _total > 0 && _received >= _total ? "Starting Update"
-        : _total > 0 ? $"{Formatter.FormatSize(_received)} Of {Formatter.FormatSize(_total)}"
+        : _total > 0 ? $"{Formatter.FormatSize(_received)} of {Formatter.FormatSize(_total)}"
         : Formatter.FormatSize(_received);
 
     private static MainWindow? Window => Application.Current.MainWindow as MainWindow;
@@ -45,22 +47,26 @@ public partial class UpdateDialog
         _notes = await Updater.NotesAsync(Release.Tag);
     }
 
+    protected override async Task OnAfterRenderAsync(bool firstRender)
+    {
+        if (_refocus && _updateButton is not null)
+        {
+            _refocus = false;
+            await _updateButton.FocusAsync();
+        }
+    }
+
     public static Task ShowAsync(IDialogService dialogService, ReleaseInfo release)
     {
         return dialogService.ShowAsync<UpdateDialog>(
             null,
             new DialogParameters<UpdateDialog> { { dialog => dialog.Release, release } },
-            new DialogOptions { MaxWidth = MaxWidth.ExtraSmall, FullWidth = true }
+            new DialogOptions { CloseButton = false, FullWidth = true }
         );
     }
 
     private async Task InstallAsync()
     {
-        if (_isInstalling)
-        {
-            return;
-        }
-
         if (!Updater.CanInstall)
         {
             OpenReleasePage();
@@ -72,7 +78,7 @@ public partial class UpdateDialog
         {
             _isInstalling = true;
             Window?.IsUpdating = true;
-            await SetClosableAsync(false);
+            await SetEscapeAsync(false);
             var executablePath = await Updater.DownloadAsync(
                 Release,
                 new Progress<(long, long)>(ShowProgress)
@@ -84,7 +90,6 @@ public partial class UpdateDialog
 
             if (Window is { } window)
             {
-                window.ClosesWithoutAsking = true;
                 _ = window.Dispatcher.BeginInvoke(window.Close);
             }
         }
@@ -116,6 +121,7 @@ public partial class UpdateDialog
         {
             RunLog.WriteError("Failed To Update", exception);
             Snackbar.Add("The update failed, try again later", Severity.Error);
+            _refocus = true;
         }
         finally
         {
@@ -123,7 +129,7 @@ public partial class UpdateDialog
             if (!launched)
             {
                 _isInstalling = false;
-                await SetClosableAsync(true);
+                await SetEscapeAsync(true);
             }
         }
     }
@@ -145,15 +151,9 @@ public partial class UpdateDialog
         _ = InvokeAsync(StateHasChanged);
     }
 
-    private Task SetClosableAsync(bool closable)
+    private Task SetEscapeAsync(bool closes)
     {
-        return MudDialog.SetOptionsAsync(
-            MudDialog.Options with
-            {
-                CloseButton = closable,
-                CloseOnEscapeKey = closable,
-            }
-        );
+        return MudDialog.SetOptionsAsync(MudDialog.Options with { CloseOnEscapeKey = closes });
     }
 
     private void OpenReleasePage()

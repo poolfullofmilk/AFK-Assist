@@ -30,7 +30,7 @@ public static partial class TrayMenu
             );
         }
 
-        _ = GetCursorPos(out var cursor);
+        var cursor = System.Windows.Forms.Cursor.Position;
         _ = SetForegroundWindow(ownerWindow);
         var picked = TrackPopupMenuEx(
             menu,
@@ -44,12 +44,6 @@ public static partial class TrayMenu
         _ = DestroyMenu(menu);
 
         return picked > 0 ? items[picked - 1] : null;
-    }
-
-    private struct Point
-    {
-        public int X;
-        public int Y;
     }
 
     [LibraryImport("user32.dll")]
@@ -75,15 +69,11 @@ public static partial class TrayMenu
 
     [LibraryImport("user32.dll")]
     [return: MarshalAs(UnmanagedType.Bool)]
-    private static partial bool GetCursorPos(out Point point);
-
-    [LibraryImport("user32.dll")]
-    [return: MarshalAs(UnmanagedType.Bool)]
     private static partial bool SetForegroundWindow(nint window);
 
     [LibraryImport("user32.dll")]
     [return: MarshalAs(UnmanagedType.Bool)]
-    private static partial bool PostMessageW(nint window, uint message, nint wParam, nint lParam);
+    private static partial bool PostMessageW(nint window, uint message, nint wide, nint low);
 
     [LibraryImport("uxtheme.dll", EntryPoint = "#135")]
     private static partial int SetPreferredAppMode(int mode);

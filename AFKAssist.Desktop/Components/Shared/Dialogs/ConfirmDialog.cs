@@ -13,7 +13,7 @@ public static class ConfirmDialog
         var dialog = await dialogService.ShowAsync<YesNoDialog>(
             title,
             new DialogParameters<YesNoDialog> { { yesNoDialog => yesNoDialog.Message, message } },
-            new DialogOptions { CloseButton = false, MaxWidth = MaxWidth.ExtraSmall }
+            new DialogOptions { CloseButton = false }
         );
 
         return await dialog.Result is { Canceled: false };

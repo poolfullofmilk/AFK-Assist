@@ -4,7 +4,7 @@ using Microsoft.AspNetCore.Components;
 
 namespace AFKAssist.Desktop.Components.Shared.Common;
 
-public partial class PresetRow
+public sealed partial class PresetRow
 {
     [Inject]
     public required MainViewModel MainViewModel { get; set; }

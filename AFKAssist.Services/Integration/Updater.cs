@@ -195,9 +195,9 @@ public static class Updater
             throw new InvalidDataException($"Unreadable Release Details For {tag}", exception);
         }
 
-        const string prefix = "sha256:";
-        return digest?.StartsWith(prefix, StringComparison.Ordinal) == true
-            ? digest[prefix.Length..].ToLowerInvariant()
+        const string ChecksumPrefix = "sha256:";
+        return digest?.StartsWith(ChecksumPrefix, StringComparison.Ordinal) == true
+            ? digest[ChecksumPrefix.Length..].ToLowerInvariant()
             : throw new InvalidDataException($"Release {tag} Lists No Checksum");
     }
 
@@ -238,11 +238,10 @@ public static class Updater
         }
         catch (ArgumentException) { }
 
+        var directory = Path.GetDirectoryName(Environment.ProcessPath)!;
         var oldPaths = Directory
-            .EnumerateFiles(
-                Path.GetDirectoryName(Environment.ProcessPath)!,
-                $"{ExecutablePrefix}*.exe"
-            )
+            .EnumerateFiles(directory, $"{ExecutablePrefix}*.exe")
+            .Concat(Directory.EnumerateFiles(directory, $"{ExecutablePrefix}*.download"))
             .Where(path =>
                 !string.Equals(path, Environment.ProcessPath, StringComparison.OrdinalIgnoreCase)
             );

@@ -1,6 +1,7 @@
 using System.ComponentModel;
 using System.Windows;
 using System.Windows.Interop;
+using AFKAssist.Data.Enums;
 using AFKAssist.Data.Helpers;
 using AFKAssist.Desktop.Interop;
 using AFKAssist.Services.Simulation;
@@ -10,7 +11,7 @@ using Forms = System.Windows.Forms;
 
 namespace AFKAssist.Desktop;
 
-public partial class MainWindow : Window
+public sealed partial class MainWindow : Window
 {
     private const string StopItem = "Stop";
     private const string OpenItem = "Open";
@@ -18,8 +19,6 @@ public partial class MainWindow : Window
 
     private readonly MainViewModel _mainViewModel;
     private readonly Forms.NotifyIcon _trayIcon;
-
-    public bool ClosesWithoutAsking { get; set; }
 
     public bool IsUpdating { get; set; }
 
@@ -80,18 +79,19 @@ public partial class MainWindow : Window
     private void ShowTrayMenu()
     {
         var startItem = _mainViewModel.StartButtonLabel;
-        var picked = TrayMenu.Show(
-            new WindowInteropHelper(this).EnsureHandle(),
-            startItem,
-            StopItem,
-            null,
-            OpenItem,
-            ExitItem
-        );
+        string?[] items = _mainViewModel.IsRunning
+            ? [startItem, StopItem, null, OpenItem, ExitItem]
+            : [startItem, null, OpenItem, ExitItem];
+        var picked = TrayMenu.Show(new WindowInteropHelper(this).EnsureHandle(), items);
 
-        if (picked == startItem)
+        if (picked == _mainViewModel.StartButtonLabel)
         {
             _mainViewModel.StartOrPause();
+
+            if (_mainViewModel.Notice is { Kind: LogKind.Error })
+            {
+                ShowFromTray();
+            }
         }
         else if (picked == StopItem)
         {
@@ -138,15 +138,17 @@ public partial class MainWindow : Window
 
     private void ConfirmClose(object? sender, CancelEventArgs eventArgs)
     {
-        if (IsUpdating && !ClosesWithoutAsking)
+        if (IsUpdating)
         {
             eventArgs.Cancel = true;
-            MessageBox.Show(
-                this,
-                "The Update Is Downloading And Restarts The App When Done",
-                "Updating",
-                MessageBoxButton.OK,
-                MessageBoxImage.Information
+            _ = Dispatcher.BeginInvoke(() =>
+                MessageBox.Show(
+                    this,
+                    "The update is downloading and restarts the app when done",
+                    "Updating",
+                    MessageBoxButton.OK,
+                    MessageBoxImage.Information
+                )
             );
             return;
         }

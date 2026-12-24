@@ -19,6 +19,8 @@ paths:
 - UIPI blocks input into an elevated window and Windows never names it as the cause: an elevated game needs AFK Assist elevated too.
 - `InputSimulator` uses `ConfigureAwait(false)` on every await: a glide is hundreds of steps, and posting each to the dispatcher starved rendering. `ExecuteSimulationAsync` awaits it without, so the log and counters are back on the UI thread.
 - Key and click holds await `Task.Delay` without a token, because cancelling mid-hold left the key down inside the game. Pause and the end of a run let go of what is held at once (`ReleaseHeld`), or closing the app leaves the key down for good.
+- `ReleaseHeld` stops a glide too, through a flag every step reads: the steps run on pool threads, which may not ask the view model.
+- A stopped glide returns and never throws, because `RunAsync` swallows an `OperationCanceledException` and the schedule would end without a word.
 
 ## Detection
 
@@ -33,7 +35,7 @@ paths:
 - Auto pause reads low-level hooks and ignores events with the injected flag, so the app's own input never pauses a run. `GetLastInputInfo` counts injected input and cannot replace them.
 - The hooks belong to the UI thread that installed them. Windows skips a hook that stalls, so a blocked dispatcher blinds auto pause.
 
-## Switch To Game
+## Switch to Game
 
 - `ShowWindow(SW_RESTORE)` runs only for a minimised window (`IsIconic`): on a maximised one it shrinks it.
 - Only the thread owning the foreground may hand it over, hence the retry inside `AttachThreadInput`. Change the focus code only with a test against a real window.

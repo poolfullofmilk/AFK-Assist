@@ -65,6 +65,8 @@ public sealed class MainViewModel
     private DateTime _stopAt;
     private long _ignoreInputUntilTick;
     private bool _isAutoPaused;
+    private bool _isStartDelayed;
+    private bool _isSkipping;
     private bool _isGameAutoSelected;
 
     public event Action? Changed;
@@ -73,6 +75,7 @@ public sealed class MainViewModel
 
     public bool MouseLeftClickEnabled { get; set; }
     public bool MouseRightClickEnabled { get; set; }
+    public bool MouseMovementEnabled { get; set; }
     public bool ForwardKeyEnabled { get; set; }
     public bool LeftKeyEnabled { get; set; }
     public bool BackwardKeyEnabled { get; set; }
@@ -87,7 +90,7 @@ public sealed class MainViewModel
     public bool IsRunning { get; private set; }
     public bool IsPaused { get; private set; }
     public string ElapsedLabel { get; private set; } = Formatter.ZeroDuration;
-    public string RemainingLabel { get; private set; } = Formatter.ZeroDuration;
+    public string RemainingLabel { get; private set; } = "-";
     public double ProgressPercentage { get; private set; }
     public Notice? Notice { get; private set; }
 
@@ -131,13 +134,16 @@ public sealed class MainViewModel
 
             field = value;
 
+            var timeLeft = value ? DurationFromBoxes - RunTime : NextStopAt() - DateTime.Now;
+            var minutesLeft = Math.Max(timeLeft.TotalMinutes, 1);
+
             if (value)
             {
-                ShowClockTime(DateTime.Now + DurationFromBoxes);
+                ShowClockTime(DateTime.Now.AddMinutes(minutesLeft));
                 return;
             }
 
-            var totalMinutes = (int)Math.Floor((NextStopAt() - DateTime.Now).TotalMinutes);
+            var totalMinutes = Math.Max((int)(minutesLeft + RunTime.TotalMinutes), 1);
             (DurationHours, DurationMinutes) = (
                 Math.Min(totalMinutes / 60, MaximumDurationHours),
                 totalMinutes % 60
@@ -180,12 +186,6 @@ public sealed class MainViewModel
         set => field = LogToggle(field, value, "Hold Keys Longer");
     }
 
-    public bool MouseMovementEnabled
-    {
-        get;
-        set => field = LogToggle(field, value, "Move Mouse");
-    }
-
     public string SelectedGameKey
     {
         get;
@@ -217,7 +217,7 @@ public sealed class MainViewModel
         HasCustomKey ? KeyLabel(InputSimulator.FromVirtualKey(CustomKeyVirtualKey)) : "Custom Key";
 
     public string CustomKeyButtonLabel =>
-        IsCapturingCustomKey ? "Press A Key"
+        IsCapturingCustomKey ? "Press a Key"
         : HasCustomKey ? "Change"
         : "Pick";
 
@@ -225,16 +225,16 @@ public sealed class MainViewModel
 
     public string EndsAtLabel =>
         RunUntilEnabled || DurationFromBoxes > TimeSpan.Zero
-            ? $"Ends At {Formatter.FormatClock(EndsAt)}"
+            ? $"Ends at {Formatter.FormatClock(EndsAt)}"
             : string.Empty;
 
     public string NextActionLabel =>
         IsRunning && !IsPaused && _nextDueSeconds > 0
-            ? $"Next In {Formatter.FormatDuration(TimeSpan.FromSeconds(_nextDueSeconds) - _runStopwatch.Elapsed)}"
+            ? $"Next in {Formatter.FormatDuration(TimeSpan.FromSeconds(_nextDueSeconds) - _runStopwatch.Elapsed)}"
             : string.Empty;
 
     public string StartButtonLabel =>
-        IsPaused ? "Resume"
+        IsPaused && !_isAutoPaused ? "Resume"
         : IsRunning ? "Pause"
         : "Start";
 
@@ -250,13 +250,20 @@ public sealed class MainViewModel
     private TimeSpan DurationFromBoxes =>
         TimeSpan.FromHours(DurationHours) + TimeSpan.FromMinutes(DurationMinutes);
 
+    private TimeSpan StartDelay => TimeSpan.FromSeconds(StartDelayTotalSeconds);
+
+    private TimeSpan RunTime =>
+        !IsRunning ? -StartDelay
+        : _isStartDelayed ? _runStopwatch.Elapsed - StartDelay
+        : _runStopwatch.Elapsed;
+
     private TimeSpan RemainingTime =>
         RunUntilEnabled ? _stopAt - DateTime.Now : DurationFromBoxes - _runStopwatch.Elapsed;
 
     private DateTime EndsAt =>
-        RunUntilEnabled && !IsRunning
-            ? NextStopAt()
-            : DateTime.Now + (IsRunning ? RemainingTime : DurationFromBoxes);
+        !RunUntilEnabled ? DateTime.Now + DurationFromBoxes - RunTime
+        : IsRunning ? _stopAt
+        : NextStopAt();
 
     public MainViewModel()
     {
@@ -282,7 +289,12 @@ public sealed class MainViewModel
             return;
         }
 
-        if (IsPaused)
+        if (_isAutoPaused)
+        {
+            _isAutoPaused = false;
+            AppendLog("Paused");
+        }
+        else if (IsPaused)
         {
             Resume("Resumed");
         }
@@ -354,13 +366,14 @@ public sealed class MainViewModel
     private void Start()
     {
         LogEntries.Clear();
-        Notice = null;
         RunLog.Open();
         AppendLog("Started", LogKind.Success);
 
         IsRunning = true;
         IsPaused = false;
         _isAutoPaused = false;
+        _isStartDelayed = StartDelay > TimeSpan.Zero;
+        _isSkipping = false;
         _nextDueSeconds = 0;
         (_shownSecond, _shownEndMinute) = (-1, -1);
         Array.Clear(_sentCounts);
@@ -397,7 +410,7 @@ public sealed class MainViewModel
         IgnoreInputBriefly();
         AppendLog(reason);
 
-        if (SwitchToGameEnabled && !FocusGame())
+        if (SwitchToGameEnabled && !_isStartDelayed && !FocusGame())
         {
             AppendLog("Failed To Focus Game", LogKind.Warning);
         }
@@ -428,7 +441,7 @@ public sealed class MainViewModel
         if (_sentCounts.Sum() > 0)
         {
             AppendLog(
-                $"Sent {_sentCounts[(int)ActionKind.Key]} Keys {_sentCounts[(int)ActionKind.Click]} Clicks {_sentCounts[(int)ActionKind.Move]} Moves In {Formatter.FormatDuration(_runStopwatch.Elapsed)}"
+                $"Sent Input: Keys={_sentCounts[(int)ActionKind.Key]}, Clicks={_sentCounts[(int)ActionKind.Click]}, Moves={_sentCounts[(int)ActionKind.Move]}, Time={Formatter.FormatDuration(_runStopwatch.Elapsed)}"
             );
         }
 
@@ -440,13 +453,14 @@ public sealed class MainViewModel
     private bool TryValidateConfiguration()
     {
         var problem =
-            BuildActions().Length == 0 ? "Select At Least One Input"
-            : !RunUntilEnabled && DurationFromBoxes <= TimeSpan.Zero ? "Set A Duration"
+            BuildActions().Length == 0 ? "Select at Least One Input"
+            : !RunUntilEnabled && DurationFromBoxes <= TimeSpan.Zero ? "Set a Duration"
             : null;
+        var notice = problem is null ? null : new Notice(problem, LogKind.Error);
 
-        if (problem is not null)
+        if (notice != Notice)
         {
-            Notice = new Notice(problem, LogKind.Error);
+            Notice = notice;
             NotifyChanged();
         }
 
@@ -462,7 +476,7 @@ public sealed class MainViewModel
 
     private void ShowClockTime(DateTime stopAt)
     {
-        var roundedStopAt = stopAt.AddSeconds(stopAt.Second == 0 ? 0 : 60 - stopAt.Second);
+        var roundedStopAt = stopAt.AddTicks(TimeSpan.TicksPerMinute - 1);
 
         (DurationHours, DurationMinutes) = (roundedStopAt.Hour, roundedStopAt.Minute);
     }
@@ -577,7 +591,7 @@ public sealed class MainViewModel
                 await FocusGameAsync(cancellationToken);
             }
 
-            await Task.WhenAll(
+            await await Task.WhenAny(
                 RunClockAsync(cancellationToken),
                 RunScheduleAsync(cancellationToken)
             );
@@ -588,7 +602,7 @@ public sealed class MainViewModel
             AppendLog(
                 exception is Win32Exception
                     ? "Blocked By Windows"
-                    : $"Failed With {exception.GetType().Name}",
+                    : $"Failed To Run: Error={exception.GetType().Name}",
                 LogKind.Error
             );
             Finish("Stopped");
@@ -597,16 +611,24 @@ public sealed class MainViewModel
 
     private async Task WaitStartDelayAsync(CancellationToken cancellationToken)
     {
-        var delay = TimeSpan.FromSeconds(StartDelayTotalSeconds);
-
-        if (delay <= TimeSpan.Zero)
+        if (!_isStartDelayed)
         {
             return;
         }
 
-        AppendLog($"Waiting {Formatter.FormatDuration(delay)}");
-        await Task.Delay(delay, cancellationToken);
+        AppendLog($"Delayed The Start: Delay={Formatter.FormatDuration(StartDelay)}");
 
+        while (IsPaused || _runStopwatch.Elapsed < StartDelay)
+        {
+            if (RunUntilEnabled && RemainingTime <= TimeSpan.Zero)
+            {
+                Finish("Finished", LogKind.Success);
+            }
+
+            await Task.Delay(PollIntervalMilliseconds, cancellationToken);
+        }
+
+        _isStartDelayed = false;
         _runStopwatch.Restart();
     }
 
@@ -618,9 +640,12 @@ public sealed class MainViewModel
 
         while (await timer.WaitForNextTickAsync(cancellationToken))
         {
-            if ((int)_runStopwatch.Elapsed.TotalSeconds != _shownSecond)
+            var second = (int)
+                (IsPaused ? DateTime.Now - _runStartedAt : _runStopwatch.Elapsed).TotalSeconds;
+
+            if (second != _shownSecond)
             {
-                _shownSecond = (int)_runStopwatch.Elapsed.TotalSeconds;
+                _shownSecond = second;
                 UpdateTimeLabels();
             }
 
@@ -782,13 +807,20 @@ public sealed class MainViewModel
         {
             if (gameKey is not null && !GameWindowFocus.IsRunning())
             {
-                Finish("Stopped Game Closed", LogKind.Warning);
+                Finish("Stopped: Reason=Game Closed", LogKind.Warning);
                 return;
             }
 
-            AppendLog("Skipped Game Not Focused", LogKind.Warning);
+            if (!_isSkipping)
+            {
+                _isSkipping = true;
+                AppendLog("Skipped: Reason=Game Not Focused", LogKind.Warning);
+            }
+
             return;
         }
+
+        _isSkipping = false;
 
         var actions = BuildActions();
         var actionCount = actions.Length;
@@ -802,6 +834,11 @@ public sealed class MainViewModel
         for (var index = 0; index < actionCount; index++)
         {
             cancellationToken.ThrowIfCancellationRequested();
+
+            if (IsPaused || (SwitchToGameEnabled && !GameWindowFocus.IsForeground()))
+            {
+                return;
+            }
 
             var action = actions[index];
 
@@ -978,11 +1015,7 @@ public sealed class MainViewModel
             LogEntries.RemoveAt(0);
         }
 
-        if (RunLog.IsOpen)
-        {
-            RunLog.AppendLine($"{now:HH:mm:ss.fff}   {message}");
-        }
-
+        RunLog.AppendLine($"{now:HH:mm:ss.fff}   {message}");
         NotifyChanged();
     }
 

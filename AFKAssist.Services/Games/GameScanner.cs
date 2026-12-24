@@ -171,9 +171,7 @@ internal static partial class GameScanner
 
     public static string NormalizeProcessKey(string name)
     {
-        var cleaned = (
-            name.Contains('_') || name.Contains('-') ? name.Replace("_", "").Replace("-", "") : name
-        ).ToLowerInvariant();
+        var cleaned = name.Replace("_", "").Replace("-", "").ToLowerInvariant();
 
         if (cleaned is "acs" or "acsx86" || cleaned.Contains("assettocorsa"))
         {
@@ -191,12 +189,14 @@ internal static partial class GameScanner
 
         try
         {
+            string?[] steamRoots =
+            [
+                Registry.GetValue(@"HKEY_CURRENT_USER\Software\Valve\Steam", "SteamPath", null)
+                    as string,
+                .. s_steamRoots,
+            ];
             var libraryFolders = File.ReadAllText(
-                Path.Combine(
-                    s_steamRoots.First(Directory.Exists),
-                    "steamapps",
-                    "libraryfolders.vdf"
-                )
+                Path.Combine(steamRoots.First(Directory.Exists)!, "steamapps", "libraryfolders.vdf")
             );
 
             foreach (Match libraryMatch in LibraryPathRegex().Matches(libraryFolders))
